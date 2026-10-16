@@ -26,12 +26,11 @@ On first `pnpm install` you may see a notice that build scripts for `sharp` / `@
 ```bash
 pnpm build        # production build
 pnpm start        # serve the production build (run pnpm build first)
-pnpm delete       # remove all posts under app/n  (destructive — clears app/n)
 ```
 
 ## Writing a post
 
-Posts are MDX files at `app/n/<slug>/page.mdx`. The folder name is the URL — `app/n/starting-new-roles/page.mdx` serves at `/n/starting-new-roles`.
+Posts are MDX files at `app/writing/<slug>/page.mdx`. The folder name is the URL — `app/writing/starting-new-roles/page.mdx` serves at `/writing/starting-new-roles`.
 
 Each post starts with a `metadata` export, then the content:
 
@@ -39,7 +38,7 @@ Each post starts with a `metadata` export, then the content:
 export const metadata = {
   title: 'My Post Title',
   description: 'One-line summary for SEO and previews.',
-  alternates: { canonical: '/n/my-post-slug' },
+  alternates: { canonical: '/writing/my-post-slug' },
 };
 
 # My Post Title
@@ -47,9 +46,9 @@ export const metadata = {
 Your content in Markdown / MDX...
 ```
 
-Then link it from the homepage list in `app/page.mdx`.
+Then add one entry to the `posts` array in `app/posts.ts` (slug, title, date, tags) — this is what powers the `/writing` listing page.
 
-The sitemap (`app/sitemap.ts`) picks up new posts automatically — no manual step.
+The sitemap (`app/sitemap.ts`) auto-discovers new post folders under `app/writing` — no manual step needed there.
 
 ### Images
 
@@ -67,13 +66,16 @@ Put image files in `public/images/` and reference them with a root-relative path
 
 ```
 app/
-  page.mdx          # homepage + list of posts
-  layout.tsx        # site shell, fonts, footer links, site metadata
-  globals.css       # Tailwind + base styles
-  sitemap.ts        # auto-discovers posts under app/n
-  n/<slug>/page.mdx # individual posts
-mdx-components.tsx  # how each Markdown element renders
-public/images/      # static images
+  page.mdx                # homepage
+  posts.ts                # hand-maintained index: slug, title, date, tags — powers /writing
+  writing/
+    page.tsx              # /writing — landing page, lists all posts from posts.ts
+    <slug>/page.mdx        # individual posts
+  layout.tsx              # site shell, fonts, footer links, site metadata
+  globals.css             # Tailwind + base styles
+  sitemap.ts              # auto-discovers post folders under app/writing
+mdx-components.tsx        # how each Markdown element renders
+public/images/            # static images
 ```
 
 ## Notes
