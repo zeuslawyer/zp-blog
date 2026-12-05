@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local scraped source content
 /scraped-newsletter
+
+# local notes and TODOs
+NOTES.md
