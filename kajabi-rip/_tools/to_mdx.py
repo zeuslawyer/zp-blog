@@ -17,6 +17,8 @@ def escape_text_for_mdx(text):
     """Make plain Markdown text safe for the MDX compiler (no JSX or expressions by accident).
     Turns <https://...> autolinks into [url](url), escapes { } and any other '<'."""
     text = re.sub(r"<(https?://[^>\s]+)>", r"[\1](\1)", text)
+    # A bare URL used as link text gets auto-linked again by GFM, nesting <a> in <a> (hydration error).
+    text = re.sub(r"\[([^\]]*)\]\(", lambda m: "[" + re.sub(r"(https?):|(www)\.", lambda u: f"{u[1]}\\:" if u[1] else "www\\.", m[1]) + "](", text)
     text = text.replace("{", "\\{").replace("}", "\\}")
     return re.sub(r"<", "&lt;", text)
 
