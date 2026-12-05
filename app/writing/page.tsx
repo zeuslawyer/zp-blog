@@ -11,7 +11,9 @@ export const metadata: Metadata = {
 };
 
 export default function WritingPage() {
-  const sorted = [...posts].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const sorted = posts
+    .filter((post) => !post.draft)
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
 
   return (
     <section>

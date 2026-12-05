@@ -1,5 +1,6 @@
 import { promises as fs } from 'fs';
 import path from 'path';
+import { posts as allPosts } from './posts';
 
 const SITE_URL = 'https://next-mdx-blog.vercel.app';
 
@@ -22,7 +23,10 @@ async function getPostSlugs(dir: string) {
 
 export default async function sitemap() {
   const writingDirectory = path.join(process.cwd(), 'app', 'writing');
-  const slugs = await getPostSlugs(writingDirectory);
+  const drafts = new Set(allPosts.filter((p) => p.draft).map((p) => p.slug));
+  const slugs = (await getPostSlugs(writingDirectory)).filter(
+    (slug) => !drafts.has(slug)
+  );
 
   const posts = slugs.map((slug) => ({
     url: `${SITE_URL}/writing/${slug}`,
