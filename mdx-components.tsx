@@ -48,7 +48,9 @@ const components = {
   strong: (props: ComponentPropsWithoutRef<'strong'>) => (
     <strong className="font-medium" {...props} />
   ),
-  a: ({ href, children, ...props }: AnchorProps) => {
+  a: ({ href: rawHref, children, ...props }: AnchorProps) => {
+    // mdxRs leaves '&' in link URLs encoded as '&amp;', which breaks query strings.
+    const href = rawHref?.replaceAll('&amp;', '&');
     const className =
       'text-blue-500 hover:text-blue-700 dark:text-gray-400 hover:dark:text-gray-300 dark:underline dark:underline-offset-2 dark:decoration-gray-800';
     if (href?.startsWith('/')) {
