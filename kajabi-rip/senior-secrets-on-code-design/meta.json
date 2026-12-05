@@ -1,0 +1,20 @@
+{
+  "title": "Senior Secrets on Code Design",
+  "slug": "senior-secrets-on-code-design",
+  "date": "2025-07-03",
+  "author": "Zubin Pratap",
+  "url": "https://matchfitmastery.mykajabi.com/newsletters/career-change-to-tech/posts/senior-secrets-on-code-design",
+  "old_url": "https://www.matchfitmastery.com/newsletters/career-change-to-tech/posts/senior-secrets-on-code-design",
+  "thumbnail": "images/a61e8ea0b1-b8-d2b-700f206a0064_5beaf07e-23b6-4665-bb8d-1f8913abb220.jpg",
+  "description": "Many beginner developers waste precious time reinventing the wheel. Because writing code is so much fun - I get it. But then where does DRY (Don't Repeat Yourself) coding and package management fit in? Well I'm going to break down how this works in the real world, and how you can master DRY and...",
+  "tags": [],
+  "truncated": false,
+  "empty_video_placeholders_dropped": 0,
+  "images": [
+    {
+      "src": "https://kajabi-storefronts-production.kajabi-cdn.com/kajabi-storefronts-production/file-uploads/sites/2147538938/images/fe4d00b-28-423c-a8ba-bfd53508223c_Screenshot_2025-06-28_at_9.59.30_pm.png",
+      "file": "images/f2cd8ff4eb-3c-a8ba-bfd53508223c_Screenshot_2025-06-28_at_9.59.30_pm.png",
+      "alt": "Build vs Use Package  Analyses"
+    }
+  ]
+}

@@ -1,0 +1,406 @@
+<div class="focus-writer-content">
+<p dir="ltr"><em>(<strong>Warning</strong>: if you read this essay to the end, don’t be surprised or discouraged to learn that your AI engineering courses from 2025 are already obsolete. This essay is an effort to focus you on the meta-engineering skills that matter regardless of what AI hype technology comes up).</em></p>
+<p dir="ltr">I've been having conversations with former colleagues from Google DeepMind, who are now scattered across Anthropic, OpenAI, and various AI labs.</p>
+<p dir="ltr">And they all keep saying the same thing about people trying to break into AI engineering:</p>
+<p dir="ltr"><strong>"Most developers think the bottleneck is prompt engineering. It's not. It's context engineering."</strong></p>
+<p dir="ltr">I’ve only been working with AI since 2025, whereas most of them have been building and researching AI  since 2016.  Ten years.</p>
+<p dir="ltr">But in just 1 year, I’ve had to rewrite tools twice.  And so what they’re saying is EXACTLY what I’m seeing in the “real world” of AI engineering.</p>
+<p dir="ltr">Here’s the insider insight:</p>
+<p dir="ltr">Every production AI system has two parts: </p>
+<ul>
+<li dir="ltr">
+<p dir="ltr">the model (GPT-4, Claude, Gemini) and </p>
+</li>
+<li dir="ltr">
+<p dir="ltr">the harness (everything you build around it—context management, tool calling, error handling, state persistence).</p>
+</li>
+</ul>
+<p dir="ltr">The harness is where most of us outside the frontier labs spend our time. Heck, even inside labs like Anthropic, most of the team is spending their time on the harness around Claude, the family of AI LLMs.</p>
+<p dir="ltr">The harness is the scaffold that helps us build around the model. The harness takes a lot of time, testing, evals, context management, prompt refinement, steering, etc. A lot of true engineering, which is (sorry to keep banging on about this) MUCH more than just writing code.</p>
+<p dir="ltr">And the fascinating thing about model evolution? </p>
+<p dir="ltr"><strong>As models get smarter, you need less harness.</strong></p>
+<p dir="ltr">OpenAI's o1 reasoning model documentation literally says: </p>
+<p dir="ltr">"Keep prompts simple and direct. Avoid chain-of-thought prompts. Since these models perform reasoning internally, prompting them to 'think step by step' is unnecessary."</p>
+<p dir="ltr">That is for the chain of thought reasoning models. </p>
+<p dir="ltr">Anthropic removed their "planning tool" from Claude 4's scaffold. It no longer needs it.</p>
+<p dir="ltr">The better the model, the more your complex scaffolding actually hurts performance.</p>
+<p dir="ltr">This is the opposite of how most developers think. They keep adding complexity—more prompt engineering, more elaborate frameworks, more "AI agent architectures"—when the actual move is to <strong>strip it back.</strong></p>
+<p dir="ltr">Here's the thing that took me years to learn as a lawyer-turned-engineer: The code you write matters less than understanding the system that needs to be engineered to deliver the outcomes we value.  There is a lot of design thinking and tradeoff analysis.  And of course, there is the cost, especially for pay-per-use resources like tokens.</p>
+<p dir="ltr">And right now, while everyone's obsessing about which framework to learn (LangChain? AI ADK? AutoGen? CrewAI?), the actual engineers shipping AI products are solving a completely different problem.</p>
+<p dir="ltr">They're mastering harness engineering: </p>
+<p dir="ltr"><strong>knowing when to add scaffolding and when to get out of the model's way.</strong></p>
+<h2 dir="ltr">The Real Problem That Only Insiders Understand</h2>
+<p dir="ltr">You know that feeling when you've built a multi-agent system that works perfectly... for exactly 3 turns of conversation?</p>
+<p dir="ltr">Then it either:</p>
+<ul>
+<li dir="ltr">
+<p dir="ltr">Costs $2 per run and becomes economically unviable</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Starts hallucinating because the context window is polluted with irrelevant garbage</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Hits token limits and crashes</p>
+</li>
+</ul>
+<p dir="ltr">While you're Googling "best AI agent framework," production engineers at Google just published their <a href="https://cloud.google.com/resources/content/building-ai-agents" rel="noopener" target="_blank">playbook for agent</a> development. Not marketing material. Their actual architecture document.</p>
+<p dir="ltr">Note how it's not just about languages or “patterns” like RAG. It’s about understanding the whole system, so you pick the right tool to avoid the <a href="https://en.wikipedia.org/wiki/Law_of_the_instrument" rel="noopener" target="_blank">“Hammer and the Nail” bias</a>.</p>
+<p dir="ltr"><strong>And it reveals something critical:</strong> The difference between a toy demo and a production system isn't the model. </p>
+<p dir="ltr">It's how you manage what the model sees.</p>
+<h2 dir="ltr">What Google's ADK Architecture Actually Reveals</h2>
+<p dir="ltr">December 2024. Google's team published their Agent Development Kit (ADK) architecture after scaling "complex single- or multi-agentic systems" in production.</p>
+<p dir="ltr">And let me be clear – as of the date of writing, it is <em><strong>not </strong></em>my favorite framework for AI agentic engineering.</p>
+<p dir="ltr">But its design gave me the best insights into agentic principles.</p>
+<p dir="ltr">Here's what matters:</p>
+<p dir="ltr"><strong>The naive pattern kills production systems:</strong> Appending everything into one giant prompt collapses under three pressures:</p>
+<ol>
+<li dir="ltr">
+<p dir="ltr">Cost/latency spirals (every token costs money and time)</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Signal degradation (model gets distracted by irrelevant context)</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Working memory limits (even 128k tokens aren't enough for real tasks)</p>
+</li>
+</ol>
+<p dir="ltr">Their solution? <strong>Treat context as a compiled system, not string manipulation.</strong></p>
+<p dir="ltr">Three core AI engineering patterns:</p>
+<ul>
+<li dir="ltr">
+<p dir="ltr"><strong>Separate storage from presentation </strong>- What you store, ≠ what the model sees</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Explicit transformations</strong> - Build context through ordered processors, not ad-hoc concatenation</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Scope by default </strong>- Each agent sees the minimum required context, must explicitly reach for more</p>
+</li>
+</ul>
+<p dir="ltr">Think of it like this: You wouldn't dump your entire codebase into every function call. Why dump your entire conversation history into every AI call?</p>
+<p dir="ltr">By the way, here is an interesting<a href="https://arxiv.org/abs/2512.08769" rel="noopener" target="_blank"> research paper on Arxiv</a> that summarizes findings on popular agentic patterns. Definitely worth a read…but don’t be surprised if it’s at least partially obsolete within 6 months.</p>
+<p dir="ltr">While all these emerging patterns may have  a rapid expiry date, here's the paradox I'm seeing in conversations with people at the labs:</p>
+<p dir="ltr"><em><strong>The faster we move, the more we seem to fall back on established, first-principle type patterns that predate AI.</strong></em></p>
+<h2 dir="ltr">The Harness Paradox: Scaffolding vs. Stripping Back</h2>
+<p dir="ltr">December 2024. OpenAI releases o1 with extended reasoning capabilities.</p>
+<p dir="ltr">The documentation includes something that made everyone's "advanced prompt engineering" courses obsolete overnight:</p>
+<p dir="ltr"><strong>"Avoid chain-of-thought prompts. Since these models perform reasoning internally, prompting them to 'think step by step' or 'explain your reasoning' is unnecessary."</strong></p>
+<p dir="ltr">In fact,<a href="https://www.prompthub.us/blog/prompt-engineering-with-reasoning-models" rel="noopener" target="_blank"> research showed that o1-mini underperformed GPT-4o in 24% of simple tasks </a>specifically because of "unnecessary, expansive reasoning."</p>
+<p dir="ltr">The model was overthinking because developers were still using scaffolding designed for dumber models.</p>
+<p dir="ltr"><a href="https://www.anthropic.com/news/claude-4" rel="noopener" target="_blank">Anthropic saw the same thing</a>. Claude 4 removed the third "planning tool" that Claude 3.7 Sonnet needed. The model internalized the capability.</p>
+<p dir="ltr">One engineer at Anthropic said, "We kept simplifying the harness, and performance kept improving. People don't believe it until they test it."</p>
+<p dir="ltr">Here's what's happening:</p>
+<p dir="ltr"><strong>Early models (GPT-3 era):</strong> Needed extensive scaffolding—detailed instructions, multi-shot examples, explicit chain-of-thought prompting, complex orchestration</p>
+<p dir="ltr"><strong>Reasoning models (o1, Claude 4): </strong>Simpler prompts perform better. "Keep prompts simple and direct" is now official guidance.</p>
+<p dir="ltr"><strong>The skill shift: </strong>From building elaborate harnesses to knowing when to strip them back</p>
+<p dir="ltr">This creates a fascinating problem:  </p>
+<p dir="ltr"><strong>Developers who've spent months mastering prompt engineering techniques may now be employing techniques that are actually harmful.</strong></p>
+<h2 dir="ltr">What Anthropic Discovered </h2>
+<p dir="ltr">Exactly a year ago, Anthropic <a href="https://www.anthropic.com/engineering/building-effective-agents" rel="noopener" target="_blank">released their findings</a> from "dozens of teams building LLM agents across industries."</p>
+<p dir="ltr">The pattern? <strong>The most successful implementations use simple, composable patterns rather than complex frameworks.</strong></p>
+<p dir="ltr">Not what the framework evangelists want to hear. Especially since that was a full year ago!</p>
+<p dir="ltr"><em>(BTW, this is why I only learn from the courses released by AI labs themselves. I generally avoid AI engineering courses from course creators. This is because it’s way too early for patterns and best practices to be solidified, and since course creators tend to re-package what’s already in the product’s official docs anyway, I reasoned that I might as well skip the middle man and learn straight from the source. Especially since the learnings will have a short shelf life.  Rapid obsolescence of information means we have no time for info to be “packaged”...that’s the problem universities have today - your learning are obsolete by the time you finish).</em></p>
+<p dir="ltr">So far, there seem to be six composable patterns that are meta-level enough to be effective no matter which model you choose to power them:</p>
+<ol>
+<li dir="ltr">
+<p dir="ltr"><strong>Prompt chaining</strong> - Break tasks into sequential validated steps</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Routing </strong>- Direct queries to specialized sub-tasks</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Parallelization </strong>- Run independent steps simultaneously</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Orchestrator-workers</strong> - Manager coordinates specialist agents</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Evaluator-optimizer</strong> - Iterative refinement loops</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Autonomous loops</strong> - Self-directed until completion</p>
+</li>
+</ol>
+<p dir="ltr">But: these aren't "advanced techniques." </p>
+<p dir="ltr">These are basic software engineering patterns applied to AI. </p>
+<p dir="ltr">Remember how I said it feels like we’re converging on systems-related meta principles?</p>
+<p dir="ltr">If you've built any production system, you already know these patterns. The AI part is simply automating things that humans or code already and removing the need for extensive rules-based programs to be maintained.</p>
+<h2 dir="ltr">The Skills vs. MCP Convergence</h2>
+<p dir="ltr">Not long after Anthropic open-sourced their "Skills" specification, OpenAI<a href="https://simonwillison.net/2025/Dec/12/openai-skills/" rel="noopener" target="_blank"> quietly adopted the identical </a>architecture in ChatGPT. </p>
+<p dir="ltr"><em><strong>The industry may have just converged on a standard answer.</strong></em></p>
+<p dir="ltr">Two complementary pieces:</p>
+<ul>
+<li dir="ltr">
+<p dir="ltr"><strong>MCP (Model Context Protocol)</strong> - Secure connectivity to external tools/data</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Skills </strong>- Procedural knowledge for using those tools effectively</p>
+</li>
+</ul>
+<p dir="ltr">Why this matters for you: The architecture you learn today will work across Claude, GPT, and Gemini tomorrow. “<a href="https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills" rel="noopener" target="_blank">Skills</a>” may be becoming infrastructure. Makes sense given that they’re just high-signal packaged prompts.</p>
+<p dir="ltr">What This Means For Aspiring AI Engineers</p>
+<p dir="ltr">I talk to mid-career professionals every week who've done courses but can't get interviews.</p>
+<p dir="ltr">The conversation usually goes:</p>
+<ul>
+<li dir="ltr">
+<p dir="ltr">"I know Python basics."</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">"I've built some RAG demo.s"</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">"But employers want production experience."</p>
+</li>
+</ul>
+<p dir="ltr">Here's the disconnect: <strong>You're learning yesterday's patterns in a world where all your competition has the same skills</strong>. Remember: Job Descriptions list skills, but hiring managers look for risk minimization. 80% of applicants have the skills. Yet only 1 individual will convince the hiring manager they’re the least risky of all the thousands of applicants.  For that specific role. </p>
+<p dir="ltr">Maybe you're mastering elaborate prompt engineering when the industry just shifted to simpler prompts.</p>
+<p dir="ltr">Maybe you're learning complex frameworks when production teams are writing 100 lines of Python and a bunch of carefully communicated instructions in MD files.</p>
+<p dir="ltr">You're building scaffolding when the actual skill is knowing when to remove it and maintain or improve performance on evals.</p>
+<p dir="ltr">These things are hard to teach in courses. Just like driving.  They must be learned by doing.</p>
+<p dir="ltr"><strong>Harness engineering is the new bottleneck.</strong></p>
+<p dir="ltr">The skill isn't "advanced prompt engineering." It's understanding:</p>
+<p dir="ltr"><strong>When to add complexity:</strong></p>
+<ul>
+<li dir="ltr">
+<p dir="ltr">Context compaction for long-running conversations</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">KV-cache optimization for cost/latency</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Artifact handling for large data</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Multi-session persistence for state management</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Tool orchestration for external API calls</p>
+</li>
+</ul>
+<p dir="ltr"><strong>When to strip it back:</strong></p>
+<ul>
+<li dir="ltr">
+<p dir="ltr">Using reasoning models (o1, Claude 4) → simpler prompts</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Simple tasks → don't over-engineer the reasoning</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Clear instructions → model handles the rest</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Trust the model's internal capabilities</p>
+</li>
+</ul>
+<p dir="ltr">Because, unlike traditional software, where the platform stays stable, AI models are improving every 3-6 months. Your harness design that worked for GPT-4 breaks with o1. Your elaborate scaffolding for Claude 3.5 underperforms with Claude 4.</p>
+<h2 dir="ltr">The Opportunity Hiding In Plain Sight</h2>
+<p dir="ltr">While everyone races to learn the latest framework, actual production teams are solving:</p>
+<p dir="ltr"><strong>Context compaction</strong> - Summarizing old events to prevent token bloat (Google's ADK uses LLMs to compress conversation history at configurable thresholds)</p>
+<p dir="ltr"><strong>KV-cache optimization</strong> - The single most important metric for production agents (affects both latency and cost)</p>
+<p dir="ltr"><strong>Artifact handling</strong> - Don't dump 5MB CSVs into context; use references and load on-demand</p>
+<p dir="ltr"><strong>Multi-session persistence </strong>- Anthropic just solved long-running agent memory with initializer + coding agent patterns</p>
+<p dir="ltr">These aren't "advanced AI techniques." They're database patterns, caching strategies, and state management you'd learn in any backend engineering role.</p>
+<p dir="ltr"><strong>The truth is that the bar has been raised because AI makes coding easier, but engineering much harder. </strong></p>
+<p dir="ltr">And I’ve been warning for years in <a href="https://www.youtube.com/playlist?list=PLAPuklwJx5V3fpXiSD9CMh3RhPQTCSemj" rel="noopener" target="_blank">my podcast</a> that people are mistaking coding for engineering at a time when the market has matured from “coders” to “engineers” because 20+ years into the startup boom, we now have lots of mature engineers with protogés in the workforce.</p>
+<h2 dir="ltr">The Good News for Full Stack Devs</h2>
+<p dir="ltr">If you can build a REST API with proper error handling, you can build production AI agents. The primitives are the same:</p>
+<ul>
+<li dir="ltr">
+<p dir="ltr">State management</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Request/response cycles</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">External service calls</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Retry logic</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Logging and monitoring</p>
+</li>
+</ul>
+<p dir="ltr">Learning from hype will make you fail. If you’re learning based on the YouTube Algorithm and social media buzz worlds,  then you’re in trouble.</p>
+<p dir="ltr">Here's the uncomfortable truth: While you're learning elaborate prompt chains, someone who understands when to use a 10-line Python script versus when to trust Claude 4's internal reasoning is shipping production AI agents.</p>
+<p dir="ltr">You need to dig in and read carefully what production engineers at the labs actually do. They publish blogs every week.   Learn how they change and adapt, and just follow their approach.   </p>
+<p dir="ltr">It’s too early for courses when the techniques change every month.</p>
+<p dir="ltr"><strong>The competition isn't in knowing the frameworks. It's in understanding the architecture—and when to simplify it.</strong></p>
+<p dir="ltr">And unlike ML theory or transformer math, this is learnable. Because at its core, it's just:</p>
+<ul>
+<li dir="ltr">
+<p dir="ltr">Systems engineering (distributed systems patterns)</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Cost optimization (token management, caching)</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">API design (tool integration, error handling)</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Performance engineering (latency, throughput)</p>
+</li>
+</ul>
+<p dir="ltr">Applied to models that keep getting smarter.</p>
+<p dir="ltr">But while engineering trends and habits change, the goals of engineering don’t change.</p>
+<h2 dir="ltr">Web Stack Acronyms Timeline</h2>
+<p dir="ltr">Don’t ignore history.  Here is a rough timeline of the “trendy tech stacks” from the last 15 years.   Watch how quickly they change.  </p>
+<p dir="ltr"><strong>Late 1990s - Early 2000s:</strong></p>
+<ul>
+<li dir="ltr">
+<p dir="ltr"><strong>LAMP </strong>(1998) - Linux, Apache, MySQL, PHP/Perl/Python</p>
+</li>
+<ul>
+<li dir="ltr">
+<p dir="ltr">The original and most famous stack acronym</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Dominated early web development</p>
+</li>
+</ul>
+</ul>
+<p dir="ltr"><strong>Mid 2000s:</strong></p>
+<ul>
+<li dir="ltr">
+<p dir="ltr"><strong>WAMP </strong>(2000s) - Windows, Apache, MySQL, PHP</p>
+</li>
+<ul>
+<li dir="ltr">
+<p dir="ltr">Windows variant of LAMP</p>
+</li>
+</ul>
+<li dir="ltr">
+<p dir="ltr"><strong>MAMP </strong>(2000s) - macOS, Apache, MySQL, PHP</p>
+</li>
+<ul>
+<li dir="ltr">
+<p dir="ltr">Mac variant of LAMP</p>
+</li>
+</ul>
+<li dir="ltr">
+<p dir="ltr"><strong>XAMPP </strong>(2002) - Cross-platform, Apache, MySQL, PHP, Perl</p>
+</li>
+<ul>
+<li dir="ltr">
+<p dir="ltr">Cross-platform development environment</p>
+</li>
+</ul>
+</ul>
+<p dir="ltr"><strong>Late 2000s - Early 2010s:</strong></p>
+<ul>
+<li dir="ltr">
+<p dir="ltr"><strong>LAPP </strong>(late 2000s) - Linux, Apache, PostgreSQL, PHP</p>
+</li>
+<ul>
+<li dir="ltr">
+<p dir="ltr">PostgreSQL variant of LAMP</p>
+</li>
+</ul>
+</ul>
+<p dir="ltr"><strong>2010s - JavaScript Era:</strong></p>
+<ul>
+<li dir="ltr">
+<p dir="ltr"><strong>MEAN </strong>(2013) - MongoDB, Express.js, Angular, Node.js</p>
+</li>
+<ul>
+<li dir="ltr">
+<p dir="ltr">First major all-JavaScript stack</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Popularized by Valeri Karpov</p>
+</li>
+</ul>
+<li dir="ltr">
+<p dir="ltr"><strong>MERN </strong>(2015) - MongoDB, Express.js, React, Node.js</p>
+</li>
+<ul>
+<li dir="ltr">
+<p dir="ltr">React variant of MEAN</p>
+</li>
+</ul>
+<li dir="ltr">
+<p dir="ltr"><strong>MEVN </strong>(2016) - MongoDB, Express.js, Vue.js, Node.js</p>
+</li>
+<ul>
+<li dir="ltr">
+<p dir="ltr">Vue variant of MEAN</p>
+</li>
+</ul>
+<li dir="ltr">
+<p dir="ltr"><strong>PERN </strong>(mid-2010s) - PostgreSQL, Express.js, React, Node.js</p>
+</li>
+<ul>
+<li dir="ltr">
+<p dir="ltr">PostgreSQL variant of MERN</p>
+</li>
+</ul>
+</ul>
+<p dir="ltr"><strong>Late 2010s - Jamstack Era:</strong></p>
+<ul>
+<li dir="ltr">
+<p dir="ltr"><strong>JAMstack </strong>(2016) - JavaScript, APIs, Markup</p>
+</li>
+<ul>
+<li dir="ltr">
+<p dir="ltr">Coined by Netlify's Mathias Biilmann</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Static site generation approach</p>
+</li>
+</ul>
+</ul>
+<p dir="ltr"><strong>2020s - Modern Variants:</strong></p>
+<ul>
+<li dir="ltr">
+<p dir="ltr"><strong>T3 Stack</strong> (2022) - TypeScript, tRPC, Tailwind, Next.js, Prisma</p>
+</li>
+<ul>
+<li dir="ltr">
+<p dir="ltr">Modern type-safe stack</p>
+</li>
+</ul>
+<li dir="ltr">
+<p dir="ltr"><strong>PETAL </strong>(early 2020s) - Phoenix, Elixir, Tailwind, Alpine.js, LiveView</p>
+</li>
+<ul>
+<li dir="ltr">
+<p dir="ltr">Elixir-based stack</p>
+</li>
+</ul>
+</ul>
+<p dir="ltr">Honorable Mentions:</p>
+<ul>
+<li dir="ltr">
+<p dir="ltr"><strong>WINS </strong>- Windows, IIS, .NET, SQL Server (Microsoft stack)</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>ELK </strong>- Elasticsearch, Logstash, Kibana (logging/analytics stack)</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>SMACK </strong>- Spark, Mesos, Akka, Cassandra, Kafka (big data stack)</p>
+</li>
+</ul>
+<p dir="ltr">The evolution shows: <strong>LAMP → JavaScript stacks (MEAN/MERN) → Jamstack → Type-safe modern stacks</strong></p>
+<p dir="ltr">This is the problem with trend/hype cycles.  You know what has not changed?</p>
+<p dir="ltr">What good engineering means. </p>
+<p dir="ltr">A good engineer in one stack was a good engineer in another stack.  Tools change.  Excellent engineering does not.</p>
+<p dir="ltr">It’s no different this time.</p>
+<h4 dir="ltr">Four ways we can help you:</h4>
+<h5 dir="ltr">1. Wondering what learning to code actually means? </h5>
+<p dir="ltr">Becoming a coder is much more than just "learning to code" some languages.  When I got hired at Google, for example, I didn't know 3 out of the 4 languages I had to write every day. </p>
+<p dir="ltr">Check out</p>
+<p dir="ltr">👉 My FreeCodeCamp Course on YouTube --&gt; <a href="https://www.youtube.com/watch?v=YdWkUdMxMvM" rel="noopener" target="_blank"> Before You Learn To Code (Video)</a>.</p>
+<p dir="ltr">👉 Updated version (including Google and other big tech experiences) </p>
+<p dir="ltr"><a href="https://www.matchfitmastery.com/lifesaver" rel="noopener" target="_blank">--&gt; check it out here</a>.</p>
+<h5 dir="ltr">2. Inner Circle (Free Preview Included)</h5>
+<p dir="ltr">Our personalized, intensive mentorship program is designed to help career changers go from zero to software developer—and actually get hired. It’s not for everyone, but if you’re ready to commit, we’ll walk with you every step.</p>
+<p dir="ltr">👉 Preview the Inner Circle Program -&gt; <a href="https://www.matchfitmastery.com/offers/aqjunXtx" rel="noopener" target="_blank">free preview.</a></p>
+<p dir="ltr">👉 Apply for Future Coders Inner Circle → <a href="https://www.matchfitmastery.com/inner-circle?utm_source=kajabi&amp;utm_medium=newsletter&amp;utm_campaign=ai-engineer-vs-hobbyist" rel="noopener" target="_blank">https://www.matchfitmastery.com/inner-circle</a> </p>
+<h5 dir="ltr">3. Career Change To Code Podcast</h5>
+<p dir="ltr">Driving? At the gym? Hiding in the bathroom? Perfect time to inject the best techniques for a career change to code directly into your brain via </p>
+<p dir="ltr">👉Drip tips directly into your brain with the Easier Said Than Done podcast:<a href="https://www.youtube.com/playlist?list=PLAPuklwJx5V3fpXiSD9CMh3RhPQTCSemj" rel="noopener" target="_blank"> YouTube</a> |<a href="https://open.spotify.com/show/1WMi6AmVFjpmCpF95XjaBJ" rel="noopener" target="_blank"> Spotify</a> </p>
+<h5 dir="ltr">4. Weekly Tips In Your Inbox</h5>
+<p dir="ltr">👉 <a href="https://www.matchfitmastery.com/newsletters/career-change-to-tech" rel="noopener" target="_blank">Subscribe</a> to this<a href="https://www.matchfitmastery.com/newsletters/career-change-to-tech?utm_source=kajabi&amp;utm_medium=newsletter&amp;utm_campaign=career-change-to-tech" rel="noopener" target="_blank"> newsletter</a> (it’s free).  I try to keep it to 3 minutes or less so you can read in the elevator, waiting in lines, in the bathroom...😝 </p>
+<p class=""> </p>
+<p class=""><strong id="docs-internal-guid-43596cb1-7fff-8c3e-9180-70fd7feb655e"><br/><br/></strong></p>
+</div>

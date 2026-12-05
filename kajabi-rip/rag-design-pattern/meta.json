@@ -1,0 +1,20 @@
+{
+  "title": "RAG Isn't a Technology. It's a Design Pattern. And You're Probably Wasting Time Building It.",
+  "slug": "rag-design-pattern",
+  "date": "2025-11-23",
+  "author": "Zubin Pratap",
+  "url": "https://matchfitmastery.mykajabi.com/newsletters/career-change-to-tech/posts/rag-design-pattern",
+  "old_url": "https://www.matchfitmastery.com/newsletters/career-change-to-tech/posts/rag-design-pattern",
+  "thumbnail": "images/b8190f7412-c-04a7-687df3e2f38e_5beaf07e-23b6-4665-bb8d-1f8913abb220.jpg",
+  "description": "After 4 years stuck learning \"fundamentals\" that got me nowhere as a lawyer, trying to become a developer, I learned something critical: the real skill isn't learning the hot new thing. It's learning the classical thing that underpins the hot new thing. Like me, you've probably done a bunch of co...",
+  "tags": [],
+  "truncated": false,
+  "empty_video_placeholders_dropped": 0,
+  "images": [
+    {
+      "src": "https://kajabi-storefronts-production.kajabi-cdn.com/kajabi-storefronts-production/media_embed_thumbnails/thumbnail-7211fb42f50ae6a82c336e89019dcebaec8fbd718ae3465cedd0bdd23baa6bab.jpg",
+      "file": "images/1d4d1150c9-f50ae6a82c336e89019dcebaec8fbd718ae3465cedd0bdd23baa6bab.jpg",
+      "alt": "Long Live Context Engineering - with Jeff Huber of Chroma"
+    }
+  ]
+}

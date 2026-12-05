@@ -1,0 +1,78 @@
+<div class="focus-writer-content">
+<p dir="ltr">Code reviews are a cornerstone of modern software development, but they are often misunderstood. </p>
+<p dir="ltr">Even though it may appear otherwise, the goal is not to find fault with your code. The goal is to collaborate on creating better, more maintainable code. </p>
+<p dir="ltr">Here's what I’ve learned works really well when I’m seeking code review from better coders than I (especially at Google - links to Google's Code Review Guides are later in this article).</p>
+<h4>1. Craft the Perfect CL (Change List) Description</h4>
+<p dir="ltr">A Change List is what we call a Pull Request in Google.  They’re the same thing.</p>
+<p dir="ltr">Start with the description. It is your first and best chance to provide context.  Do not assume the reviewer knows what you know.  Unless you know they know.</p>
+<p dir="ltr">A good CL description becomes a permanent record of a change and should answer three key questions:</p>
+<ul>
+<li dir="ltr">
+<p dir="ltr"><em>What is being changed?</em></p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><em>Why is this change necessary?</em></p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><em>What context led to this change?</em></p>
+</li>
+</ul>
+<p dir="ltr">Start with a short, imperative summary on the first line (e.g., "Fix: Prevent crash on login screen"). This is what appears in the version control history (i.e., the git commit history), so it needs to be clear and standalone. Be thoughtful. Because commit histories are extremely important during code audits, debugging regressions, etc.</p>
+<p dir="ltr">The body of the description should provide more detail, including any relevant bug numbers or design document links. Link to GitHub issues, or other public resources that may be useful as context.</p>
+<h4>2. Embrace Small, Focused Changes</h4>
+<p dir="ltr">The single most effective way to improve your code review experience is to submit small, single-purpose changes. </p>
+<p dir="ltr">I cannot emphasise this enough.</p>
+<p dir="ltr"><br/>You’re not trying to impress with the quantity of code. You’re going to impress with the quality of engineering thought.</p>
+<h5><strong>Small CLs are:</strong></h5>
+<ul>
+<li dir="ltr">
+<p dir="ltr"><strong>Faster to Review: </strong>Reviewers can fit them into their busy schedules and get them done quickly.</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Less Prone to Bugs:</strong> It's easier for both you and the reviewer to reason about the impact of a small change.</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Easier to Merge:</strong> Fewer conflicts mean a smoother integration into the main codebase.</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Easier to debug and roll back:</strong>  Smaller changes can be unwound faster than larger ones that involve too many other parts of the code base. It’s easier to uproot a small weed than it is to remove a tree.</p>
+</li>
+</ul>
+<p dir="ltr">Don't be afraid to split up a large feature into several smaller, dependent changes. This technique, known as "stacking," allows you to move forward while waiting for a review on an earlier change. You can also separate refactoring from new feature work, making each review easier to understand.</p>
+<h4>3. Respond to Comments with Composure and Clarity</h4>
+<p dir="ltr">Reviewer comments are not personal attacks; they are opportunities to improve your code. When you receive feedback, approach it with a calm, collaborative mindset.</p>
+<ul>
+<li dir="ltr">
+<p dir="ltr"><strong>Don't Get Defensive: </strong>If a comment feels frustrating, step away and come back to it with a cool head. The goal is to improve the codebase, not to win an argument.</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Clarify the Code, Not Just the Comment:</strong> If a reviewer doesn't understand your code, your first action should be to improve the code itself or add a comment to make it clearer for future readers.</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Engage in Discussion: </strong>If you disagree with a suggestion, explain your reasoning respectfully. Discuss the pros and cons of different approaches to reach a consensus. If a conflict persists, it may be time to involve a third party.</p>
+</li>
+</ul>
+<p dir="ltr">By mastering these three areas, you can transform the code review process into a collaborative and productive part of your development workflow.  Most importantly, you will learn to think like an engineer, not just type like one.</p>
+<p dir="ltr">And as promised here are (some) of <a href="https://google.github.io/eng-practices/review/reviewer/standard.html" rel="noopener" target="_blank">Google's guidelines on good code review</a>.</p>
+<h4><span class="text-color"><strong>Five ways we can help you:</strong></span></h4>
+<h5><span class="text-color"><strong><u>1. </u></strong></span><strong><u>Wondering what learning to code actually </u><u>means</u><u>?</u></strong> </h5>
+<p>Becoming a coder is much more than just "learning to code" some languages.  When I was hired at Google, for example, I didn't know three out of the four languages I had to write every day. </p>
+<p>If you're still wondering if coding is right for you, then I recommend:</p>
+<p><strong>👉 My FreeCodeCamp Course</strong> --&gt; <a href="https://www.youtube.com/watch?v=YdWkUdMxMvM" rel="noopener" target="_blank"><span style="text-decoration: underline;"> </span></a><span style="text-decoration: underline;"><strong><a href="https://www.youtube.com/watch?v=YdWkUdMxMvM" rel="noopener" target="_blank">Before You Learn To Code (Video)</a>. </strong></span></p>
+<p><strong>👉 Updated version (including Google and other big tech experiences) </strong></p>
+<p><span style="text-decoration: underline;"><a class="" href="https://www.matchfitmastery.com/lifesaver" rel="noopener" target="_blank"><strong>--&gt; check it out here</strong></a></span>.</p>
+<p><strong style="color: rgb(26, 26, 25); font-family: 'Greet Standard', Inter, -apple-system, system-ui, BlinkMacSystemFont, 'Segoe UI', Roboto, Ubuntu, sans-serif; font-size: 24px;"><u>2. Inner Circle (Free Preview Included)</u></strong></p>
+<p><span class="text-color">Our personalized, intensive mentorship program is designed to help career changers <strong>go from zero to software developer</strong>—and <em>get hired</em>. It’s not for everyone, but if you’re ready to commit, we’ll walk with you every step.</span></p>
+<p><strong>👉Preview the Inner Circle Program -&gt; </strong><span style="text-decoration: underline;"><a href="https://www.matchfitmastery.com/offers/aqjunXtx" rel="noopener" target="_blank">free preview.</a></span></p>
+<p><span class="text-color"><strong>👉Apply for Inner Circle → </strong></span><a href="https://parsity.io/inner-circle?utm_source=kajabi&amp;utm_medium=newsletter&amp;utm_content=the-developer-s-newsletter-mastering-the-art-of-code-review" rel="noopener" target="_blank"><span class="text-color"><u>parsity.io/inner-circle</u></span></a></p>
+<h5><span class="text-color"><strong><u>3. Dev30</u></strong> </span></h5>
+<h6><span class="text-color">Want to learn the basics, but not quite ready for the <a href="https://parsity.io/inner-circle?utm_source=kajabi&amp;utm_medium=newsletter&amp;utm_content=the-developer-s-newsletter-mastering-the-art-of-code-review">Parsity Inner Circle? </a>No problems - Try the Dev30 challenge!</span></h6>
+<p><span class="text-color">It’s our 30-day JavaScript sprint focused on <strong>building real projects, learning in public, and creating a network</strong> in tech.</span></p>
+<p><span class="text-color"><strong>👉Join dev30 → </strong></span><a href="https://dev30.xyz?utm_source=getresponse&amp;utm_medium=zpmfm&amp;utm_content=XXX" rel="noopener" target="_blank"><span class="text-color"><strong><u>dev30.xyz</u></strong></span></a></p>
+<h5 dir="ltr"><span style="text-decoration: underline;"><strong>4. Career Change To Code Podcast</strong></span></h5>
+<p dir="ltr">Driving? At the gym? Hiding in the bathroom? Perfect time to inject the best techniques for a career change to code directly into your brain via </p>
+<p dir="ltr"><strong>👉 Follow the podcast here:</strong> <a href="https://www.youtube.com/playlist?list=PLAPuklwJx5V3fpXiSD9CMh3RhPQTCSemj" rel="noopener" target="_blank">YouTube </a>| <a class="" href="https://open.spotify.com/show/1WMi6AmVFjpmCpF95XjaBJ" rel="noopener" target="_blank">Spotify</a></p>
+<h5 dir="ltr"><span style="text-decoration: underline;"><strong>5. Weekly Tips In Your Inbox</strong></span></h5>
+<p><a href="https://www.matchfitmastery.com/newsletters/career-change-to-tech" rel="noopener" target="_blank"><strong>👉 </strong></a><a href="https://www.matchfitmastery.com/newsletters/career-change-to-tech">Subscribe </a>to this <a href="https://www.matchfitmastery.com/newsletters/career-change-to-tech">newsletter </a>(it’s free).  I try and keep it to 3 minutes or less so you can read in the elevator, waiting in lines, in the bathroom...😝<strong id="docs-internal-guid-29661305-7fff-5e6c-602f-dcba3fa5964a"> </strong></p>
+<p class=""> </p>
+</div>

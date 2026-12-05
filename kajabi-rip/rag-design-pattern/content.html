@@ -1,0 +1,157 @@
+<div class="focus-writer-content">
+<p dir="ltr">After 4 years stuck learning "fundamentals" that got me nowhere as a lawyer, trying to become a developer, I learned something critical: <strong>the real skill isn't learning the hot new thing. It's learning the classical thing that underpins the hot new thing.</strong></p>
+<p dir="ltr">Like me, you've probably done a bunch of courses. </p>
+<p dir="ltr">But unlike me, you probably have had to learn a bunch of things in the midst of massive AI hype.</p>
+<p dir="ltr">So you’ve probably read more about AI than you have about programming fundamentals.</p>
+<p dir="ltr">You understand embeddings, vector databases, and semantic search. You've probably even built a RAG pipeline from scratch. And yet... you're still not shipping anything that works reliably in production.</p>
+<p dir="ltr">Here's why: You're treating RAG like it's a technology you need to master, when it's actually just a design pattern. And worse—it's a design pattern that's rapidly becoming commoditized infrastructure you shouldn't be building at all.</p>
+<p dir="ltr">After almost a year of building RAG-related applications for work, I have now found a 20-line alternative that got released just a week ago, and which I knew was coming all along.</p>
+<p dir="ltr"><a href="https://blog.google/technology/developers/file-search-gemini-api/" rel="noopener" target="_blank">Google just made RAG a simple API call.</a></p>
+<h2 dir="ltr">RAG Was Never a Technology</h2>
+<p dir="ltr">Let's be clear about what RAG actually is: Retrieval (find stuff) + Augmented (add it to the prompt) + Generation (LLM responds).</p>
+<p dir="ltr">That's it. Three concepts duct-taped together with a catchy acronym.</p>
+<p dir="ltr"><a href="https://www.latent.space/p/chroma" rel="noopener" target="_blank">Jeff Huber from Chroma said it bluntly</a>:</p>
+<p dir="ltr">"We never use the term RAG. I hate the term RAG." </p>
+<p dir="ltr">Why?</p>
+<blockquote>
+<p dir="ltr">Because the name obscures what you're actually doing, which is just <strong>retrieval </strong>followed by <strong>generation</strong>. The "augmented" part is literally just concatenating strings into a prompt.</p>
+</blockquote>
+<table class="focuswriter-youtubeembed focuswriter-youtubeembed--status-ready" contenteditable="false" data-focuswriter-youtubeembed="https://www.youtube.com/watch?v=pIbIZ_Bxl_g&amp;feature=youtu.be" role="presentation">
+<tbody>
+<tr>
+<td align="center" valign="top">
+<table align="center" class="focuswriter-youtubeembed__thumbnail-container" role="presentation" style="max-width: 480px;" width="480">
+<tbody>
+<tr>
+<td align="center" class="focuswriter-youtubeembed__thumbnail" valign="top"><a class="focuswriter-youtubeembed__thumbnail-link" href="https://www.youtube.com/watch?v=pIbIZ_Bxl_g&amp;feature=youtu.be" rel="noopener noreferrer" target="_blank" title="Long Live Context Engineering - with Jeff Huber of Chroma"> <img alt="Long Live Context Engineering - with Jeff Huber of Chroma" border="0" class="focuswriter-youtubeembed__thumbnail-image" height="360" src="https://kajabi-storefronts-production.kajabi-cdn.com/kajabi-storefronts-production/media_embed_thumbnails/thumbnail-7211fb42f50ae6a82c336e89019dcebaec8fbd718ae3465cedd0bdd23baa6bab.jpg" title="Long Live Context Engineering - with Jeff Huber of Chroma" width="480"/> </a></td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</tbody>
+</table>
+<p dir="ltr">And Chroma is one of the best-known vector DBs out there.</p>
+<p dir="ltr">Think about it: You wouldn't claim you've "mastered REST API technology" because you can make HTTP requests.</p>
+<p dir="ltr">REST is a <em>pattern</em>. RAG is the same—it's an architectural approach, not a skill to perfect.</p>
+<p dir="ltr">But here's where it gets worse for everyone grinding away on custom RAG implementations: <strong>the companies winning right now aren't the ones with the most sophisticated homegrown RAG systems. </strong></p>
+<p dir="ltr">They're the ones using managed solutions so they can focus on actual context engineering.</p>
+<h2 dir="ltr">Managed RAG Is Eating the World</h2>
+<p dir="ltr">On Nov 6, 2025, Google launched <a href="https://blog.google/technology/developers/file-search-gemini-api/" rel="noopener" target="_blank">File Search in the Gemini API</a>. </p>
+<p dir="ltr">I’m a die-hard Xoogler, so I had to check it out.</p>
+<p dir="ltr">With this new API, I had a simple RAG proof of concept in 50 lines of code...</p>
+<p dir="ltr">... in 1 hour flat.</p>
+<p dir="ltr">Here’s the <a href="https://github.com/zeuslawyer/research-public/blob/33fea42a0c9f93a24f329942db0499198744099a/google-RAG/gemini-filesearch.py#L1" rel="noopener" target="_blank">script</a>.</p>
+<p dir="ltr">What does Gemini File Search do? </p>
+<p dir="ltr">Sad news:  it does everything I’ve spent MONTHS building manually:</p>
+<ul>
+<li dir="ltr">
+<p dir="ltr">Automatic chunking strategies</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Embeddings generation</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Vector storage and indexing</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Citation tracking</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Reranking and Hybrid Searching with <a href="https://en.wikipedia.org/wiki/Okapi_BM25" rel="noopener" target="_blank">BM25</a></p>
+</li>
+</ul>
+<p dir="ltr">Good news:  It's now a utility. </p>
+<p dir="ltr">No configuration. No vector database setup. Minimal chunking decisions. It just works.</p>
+<p dir="ltr">It's costs like utilitied do too. </p>
+<p dir="ltr"><strong>Free storage. Free query-time embeddings. $0.15 per million tokens for initial indexing.</strong></p>
+<p dir="ltr">The pattern is obvious: <strong>RAG infrastructure is becoming a solved commodity.</strong></p>
+<p dir="ltr">The companies building it are billion-dollar ventures with entire teams of distributed systems engineers. You cannot out-engineer them. You should not try.</p>
+<p dir="ltr">Now, do you believe me? Since I've been saying for months that RAG is not a skill or a technology… It's just a pattern for retrieval and prompting. </p>
+<h2 dir="ltr">The Real Skill: Context Engineering</h2>
+<p dir="ltr">If you've got another 15m spare, then read more about Context Engineering <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" rel="noopener" target="_blank">here</a>.</p>
+<p dir="ltr">Here's what nobody told you (because they were too busy selling you RAG courses):</p>
+<blockquote>
+<p dir="ltr"><strong>Context engineering is orders of magnitude more important than RAG implementation.</strong></p>
+</blockquote>
+<p dir="ltr">Context engineering is the discipline of figuring out<strong> what information should be in the LLM's context window at any given moment</strong> and <strong>how to get better at selecting it over time.</strong></p>
+<p dir="ltr">Chroma's research revealed something critical: <a href="https://research.trychroma.com/context-rot" rel="noopener" target="_blank">context rot</a>. </p>
+<p dir="ltr">As you add more tokens to a context window, model performance degrades significantly—even when all the information is "relevant." Claude Sonnet 3.5 maintained the best performance across long contexts, but it even showed measurable degradation.</p>
+<p dir="ltr">I've witnessed this firsthand and struggled with it for months because it turns out that managing the context window for an LLM, especially in agentic modes, is incredibly hard and incredibly important.</p>
+<p dir="ltr">The a-ha epiphany: <strong>More information ≠ , better results. </strong></p>
+<p dir="ltr">The skill isn't retrieval volume—it's retrieval precision, timing, context management and assembly strategy.</p>
+<p dir="ltr">Real world context engineering includes:</p>
+<ul>
+<li dir="ltr">
+<p dir="ltr"><strong>First-stage hybrid retrieval</strong>: Combining dense vectors, lexical search (BM25), and metadata filtering to get 200-300 candidates</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Re-ranking</strong>: Using LLMs to cull 300 candidates down to 20-40 highest-value chunks</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Context management</strong>: Deduplication, source diversification, hard token caps, injection, compaction, externalization (to file systems typically) and strategic ordering (instructions first)</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Generative benchmarking</strong>: Creating eval datasets where LLMs generate query/answer pairs from your chunks</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Evals against baselines</strong></p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Continuous improvement:</strong> Error analysis → re-chunking → filter tuning → prompt refinement</p>
+</li>
+<li dir="ltr"><strong>No model fine tuning</strong> (this is getting less important when using frontier models) </li>
+</ul>
+<p dir="ltr"><br/>Anthropic's Contextual Retrieval technique <strong>showed a 67% reduction in retrieval failures</strong> by adding document context to each chunk before embedding.</p>
+<p dir="ltr">That's not infrastructure engineering—that's context engineering.</p>
+<h2 dir="ltr">What This Means for You</h2>
+<p dir="ltr">If you're stuck after months of building RAG systems, here's the hard truth: <strong>You've been optimizing the wrong variable.</strong></p>
+<p dir="ltr">And I really hope that you're not among those who think that making a chatbot is the height of RAG.  That's honestly the equivalent of thinking that animating a front end with cute CSS is software engineering.</p>
+<p dir="ltr"> Here’s some good news, though.</p>
+<p dir="ltr">You don't need to become a vector database expert. You don't need to master chunking algorithms. You don't need to build distributed retrieval systems from scratch.</p>
+<p dir="ltr">You need to:</p>
+<ol>
+<li dir="ltr">
+<p dir="ltr"><strong>Use managed RAG infrastructure</strong> (Gemini File Search, Claude Projects, Chroma Cloud) and stop rebuilding commodity plumbing</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Invest your time in context engineering</strong>—learning how to select, assemble, and refine what goes into context windows, <em>across multiple models</em></p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Build evaluation loops</strong>—spend one evening creating a 50-100 example gold dataset and wire it into your workflow</p>
+</li>
+<li dir="ltr">
+<p dir="ltr"><strong>Focus on the problems that only AI solve</strong>—understanding your domain, your users, your specific retrieval patterns is essential when assessing whether AI is a fit.  And as Martin Fowler says, <a href="https://www.youtube.com/watch?v=XE0ouF4YUgY" rel="noopener" target="_blank">communicating domain knowledge</a> may be one of the most important functions of an engineer.</p>
+</li>
+</ol>
+<p dir="ltr">And above all, you need to first learn to program really well before you learn these new patterns.  Learning these patterns before you've learned foundational programming will simply give you really bad habits and really good confidence.</p>
+<p dir="ltr">The developers shipping successful AI products right now aren't the ones with the most sophisticated RAG implementations. They're the ones who realized RAG is just old retrieval infrastructure in a new pipeline. </p>
+<p dir="ltr">So they delegated it to managed services and invested their scarce time in the hard problems that actually differentiate their products.</p>
+<h2 dir="ltr">The Pattern Always Repeats</h2>
+<p dir="ltr">In 2010, everyone "learned databases" by configuring MySQL replication. Today? Managed databases are the default, and the valuable skill is data modeling and query optimization.</p>
+<blockquote>
+<p dir="ltr">In 2015, everyone "learned Kubernetes" by manually setting up clusters. Today? Managed Kubernetes is the default, and the valuable skill is understanding workload orchestration patterns.</p>
+</blockquote>
+<p dir="ltr">RAG is following the same trajectory. 2 years from now, manually building RAG pipelines will seem as absurd as manually managing database replication seems today.</p>
+<p dir="ltr">The market rewards people who identify what's becoming commoditized infrastructure and focus their limited time on the problems that remain unsolved. Right now, that's context engineering—not RAG implementation.</p>
+<p dir="ltr">You can continue to focus on custom RAG systems, convincing yourself that mastery of chunking algorithms and vector databases is the path forward.</p>
+<p dir="ltr">Or you can accept that the infrastructure battle is already over, use managed solutions, and spend your time on context engineering—the skill that will actually differentiate your work and your career.</p>
+<p dir="ltr">Your call. But the opportunity cost of that choice compounds every single day.<br/><br/></p>
+<h4 dir="ltr">Four ways we can help you:</h4>
+<h5 dir="ltr">1. Wondering what learning to code actually means? </h5>
+<p dir="ltr">Becoming a coder is much more than just "learning to code" some languages.  When I got hired at Google, for example, I didn't know 3 out of the 4 languages I had to write every day. </p>
+<p dir="ltr">Check out</p>
+<p dir="ltr">👉 My FreeCodeCamp Course on YouTube --&gt; <a href="https://www.youtube.com/watch?v=YdWkUdMxMvM" rel="noopener" target="_blank"> Before You Learn To Code (Video)</a>.</p>
+<p dir="ltr">👉 Updated version (including Google and other big tech experiences) </p>
+<p dir="ltr"><a href="https://www.matchfitmastery.com/lifesaver" rel="noopener" target="_blank">--&gt; check it out here</a>.</p>
+<h5 dir="ltr">2. Inner Circle (Free Preview Included)</h5>
+<p dir="ltr">Our personalized, intensive mentorship program is designed to help career changers go from zero to software developer—and actually get hired. It’s not for everyone, but if you’re ready to commit, we’ll walk with you every step.</p>
+<p dir="ltr">👉 Preview the Inner Circle Program -&gt; <a href="https://www.matchfitmastery.com/offers/aqjunXtx" rel="noopener" target="_blank">free preview.</a></p>
+<p dir="ltr">👉 Apply for Future Coders Inner Circle → <a href="https://www.matchfitmastery.com/inner-circle?utm_source=kajabi&amp;utm_medium=newsletter&amp;utm_content=rag-design-pattern" rel="noopener" target="_blank">https://www.matchfitmastery.com/inner-circle</a> </p>
+<h5 dir="ltr">3. Career Change To Code Podcast</h5>
+<p dir="ltr">Driving? At the gym? Hiding in the bathroom? Perfect time to inject the best techniques for a career change to code directly into your brain via </p>
+<p dir="ltr">👉Drip tips directly into your brain with the Easier Said Than Done podcast:<a href="https://www.youtube.com/playlist?list=PLAPuklwJx5V3fpXiSD9CMh3RhPQTCSemj" rel="noopener" target="_blank"> YouTube</a> |<a href="https://open.spotify.com/show/1WMi6AmVFjpmCpF95XjaBJ" rel="noopener" target="_blank"> Spotify</a> </p>
+<h5 dir="ltr">4. Weekly Tips In Your Inbox</h5>
+<p dir="ltr">👉 <a href="https://www.matchfitmastery.com/newsletters/career-change-to-tech" rel="noopener" target="_blank">Subscribe</a> to this<a href="https://www.matchfitmastery.com/newsletters/career-change-to-tech" rel="noopener" target="_blank"> newsletter</a> (it’s free).  I try and keep it to 3 minutes or less so you can read in the elevator, waiting in lines, in the bathroom...😝 </p>
+<p> </p>
+</div>

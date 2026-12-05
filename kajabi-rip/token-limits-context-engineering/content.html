@@ -1,0 +1,99 @@
+<div class="focus-writer-content">
+<p dir="ltr">Everyone's obsessing over token limits.</p>
+<p dir="ltr">They're solving the wrong problem.</p>
+<p dir="ltr">Google just dropped<a href="https://developers.googleblog.com/en/architecting-efficient-context-aware-multi-agent-framework-for-production/" rel="noopener" target="_blank"> a guide on multi-agent context management</a> that exposes what most developers get catastrophically wrong: treating context like string concatenation when it's actually an architecture problem.</p>
+<p dir="ltr">Read it. Several times.</p>
+<p dir="ltr">If you're building with AI—or plan to—this matters.</p>
+<h2 dir="ltr">The Default Is Broken</h2>
+<p dir="ltr">Here's what 90% of developers do: append everything into one giant prompt.</p>
+<p dir="ltr">Or use RAG to get context into a single chat turn. That’s fine for chat apps.</p>
+<p dir="ltr">But that’s AI’s past use case. Not the future.</p>
+<p dir="ltr">And prompt engineering is in the past, too.</p>
+<p dir="ltr">The old way: </p>
+<p dir="ltr">More chat history? Concatenate.<br/>More tool outputs? Dump it in.<br/>15MB CSV file? Shove it straight into the context window.</p>
+<p dir="ltr">This creates three killers:</p>
+<p dir="ltr">Cost and latency spiral from growing context size, performance collapse from the "lost in the middle" effect, and hallucination spikes when agents misattribute who did what across a multi-agent system.</p>
+<p dir="ltr">Google's research confirms it: raw context dumps aren't just inefficient—they actively degrade performance.</p>
+<h2 dir="ltr">Context as Compiled View, Not String Buffer</h2>
+<p dir="ltr">The breakthrough: context is a compiled view over a richer stateful system.</p>
+<p class="">Not a mutable string you keep appending to.</p>
+<p dir="ltr">Google's <a href="https://google.github.io/adk-docs/" rel="noopener" target="_blank">ADK framework</a> uses a four-layer architecture:</p>
+<p dir="ltr">Working Context – what actually gets sent to the LLM for this specific call<br/>Session – durable log of messages, tool calls, control signals<br/>Memory – searchable long-term knowledge that survives sessions<br/>Artifacts – large files stored as references, not inline blobs</p>
+<p dir="ltr">Two additional important engineering angles:</p>
+<ol>
+<li dir="ltr">
+<p dir="ltr">They’re all strongly typed, and</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Instead of dumping everything, you build transformation pipelines. </p>
+</li>
+</ol>
+<p dir="ltr">Agents receive the minimum required context by default and explicitly request additional information via tools.</p>
+<p dir="ltr">Think: you wouldn't load your entire database into RAM for every function. Why do it with context?</p>
+<h2 dir="ltr">What Belongs in the Window Right Now</h2>
+<p dir="ltr">Once a structure exists, the challenge shifts to relevance.</p>
+<p dir="ltr">ADK answers this through collaboration between human domain knowledge and agentic decision-making. Engineers define where data lives and how it's summarized. Agents decide dynamically when to "reach" for specific blocks.</p>
+<p dir="ltr">For large payloads, ADK uses the "handle pattern." A 15MB CSV lives in artifact storage, not the prompt. Agents see only lightweight references by default. When raw data is needed, they explicitly load it. Once done, it offloads.</p>
+<p dir="ltr">Permanent tax becomes on-demand access.</p>
+<p dir="ltr">For caching, the architecture splits context into stable prefixes (system instructions, identity, summaries) and variable suffixes (latest turns, tool outputs). Stable parts get cached. Costs drop.</p>
+<h2 dir="ltr">Multi-Agent Doesn't Scale Without This</h2>
+<p dir="ltr">Single-agent systems bloat. Multi-agent amplifies it exponentially.</p>
+<p dir="ltr">The anti-pattern: letting sub-agents inherit full conversation history from parent agents. This causes context explosion and hallucination when agents misattribute the broader system's history to themselves.</p>
+<p dir="ltr">The fix: conversation translation. Prior Assistant messages convert to narrative context with attribution tags. Each agent assumes its role without stealing credit for other agents' work.</p>
+<p dir="ltr">Here are several other research-driven blogs on this:<br/><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" rel="noopener" target="_blank">https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents</a></p>
+<p dir="ltr"><a href="https://blog.langchain.com/context-engineering-for-agents/" rel="noopener" target="_blank">https://blog.langchain.com/context-engineering-for-agents/</a></p>
+<p dir="ltr"><a href="https://natesnewsletter.substack.com/p/i-read-everything-google-anthropic" rel="noopener" target="_blank">https://natesnewsletter.substack.com/p/i-read-everything-google-anthropic</a> </p>
+<p dir="ltr"><a href="https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus" rel="noopener" target="_blank">https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus</a></p>
+<h2 dir="ltr">The Mentors &amp; Minions Connection</h2>
+<p dir="ltr">With agentic AI, every developer gets:<br/>Mentors who explain concepts repeatedly<br/>Minions who handle grunt work</p>
+<p dir="ltr">But if you're managing context poorly, both fail.</p>
+<p dir="ltr">Does your AI mentor re-read your entire project for every question? Slower. More expensive. Your minion agents carrying baggage from unrelated tasks? They hallucinate.</p>
+<p dir="ltr">Good context engineering means your AI team works for you instead of around architectural debt you didn't know existed.</p>
+<h2 dir="ltr">Why This Matters Now</h2>
+<p dir="ltr">Most tutorials teach prompt stuffing because it's easy to demo.</p>
+<p dir="ltr">You hit limits. Think "I need a bigger model." Real issue? Architecture.</p>
+<p dir="ltr">This isn't efficiency optimization. It's understanding how these systems work.</p>
+<p dir="ltr">Because “knowing how to code” is not a valuable skill. That's a commodity these days.</p>
+<p dir="ltr">The future of engineering is the future of managing AI models - as developer tools and as product functionality providers.</p>
+<p dir="ltr">The gap widens daily between developers treating AI as a battle of LLMs versus those architecting around the constraints of all models.</p>
+<p dir="ltr">In five years, the difference between these two types of devs will be stark.</p>
+<p dir="ltr">You don't need Google's ADK to apply these insights. The patterns work universally:</p>
+<ul>
+<li dir="ltr">
+<p dir="ltr">Separate storage from presentation</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Cache stable prefixes, update variable suffixes</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Use handles for large payloads</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Translate context during agent handoffs</p>
+</li>
+<li dir="ltr">
+<p dir="ltr">Let agents request what they need instead of getting everything</p>
+</li>
+</ul>
+<p dir="ltr">The developers who understand this now are building on rock.</p>
+<p dir="ltr">Everyone else is building on sand.</p>
+<p dir="ltr">Bookmark the blog. Learn to think from first principles rather than being “taught”.</p>
+<p dir="ltr">That’s how we do it in the Inner Circle.</p>
+<h4 dir="ltr">Four ways we can help you:</h4>
+<h5 dir="ltr">1. Wondering what learning to code actually means? </h5>
+<p dir="ltr">Becoming a coder is much more than just "learning to code" some languages.  When I got hired at Google, for example, I didn't know 3 out of the 4 languages I had to write every day. </p>
+<p dir="ltr">Check out</p>
+<p dir="ltr">👉 My FreeCodeCamp Course on YouTube --&gt; <a href="https://www.youtube.com/watch?v=YdWkUdMxMvM" rel="noopener" target="_blank"> Before You Learn To Code (Video)</a>.</p>
+<p dir="ltr">👉 Updated version (including Google and other big tech experiences) </p>
+<p dir="ltr"><a href="https://www.matchfitmastery.com/lifesaver" rel="noopener" target="_blank">--&gt; check it out here</a>.</p>
+<h5 dir="ltr">2. Inner Circle (Free Preview Included)</h5>
+<p dir="ltr">Our personalized, intensive mentorship program is designed to help career changers go from zero to software developer—and actually get hired. It’s not for everyone, but if you’re ready to commit, we’ll walk with you every step.</p>
+<p dir="ltr">👉 Preview the Inner Circle Program -&gt; <a href="https://www.matchfitmastery.com/offers/aqjunXtx" rel="noopener" target="_blank">free preview.</a></p>
+<p dir="ltr">👉 Apply for Future Coders Inner Circle → <a href="https://www.matchfitmastery.com/inner-circle?utm_source=kajabi&amp;utm_medium=newsletter&amp;utm_campaign=inner-circle" rel="noopener" target="_blank">https://www.matchfitmastery.com/inner-circle</a> </p>
+<h5 dir="ltr">3. Career Change To Code Podcast</h5>
+<p dir="ltr">Driving? At the gym? Hiding in the bathroom? Perfect time to inject the best techniques for a career change to code directly into your brain via </p>
+<p dir="ltr">👉Drip tips directly into your brain with the Easier Said Than Done podcast:<a href="https://www.youtube.com/playlist?list=PLAPuklwJx5V3fpXiSD9CMh3RhPQTCSemj" rel="noopener" target="_blank"> YouTube</a> |<a href="https://open.spotify.com/show/1WMi6AmVFjpmCpF95XjaBJ" rel="noopener" target="_blank"> Spotify</a> </p>
+<h5 dir="ltr">4. Weekly Tips In Your Inbox</h5>
+<p dir="ltr">👉 <a href="https://www.matchfitmastery.com/newsletters/career-change-to-tech" rel="noopener" target="_blank">Subscribe</a> to this<a href="https://www.matchfitmastery.com/newsletters/career-change-to-tech?utm_source=kajabi&amp;utm_medium=newsletter&amp;utm_campaign=career-change-to-tech" rel="noopener" target="_blank"> newsletter</a> (it’s free).  I try to keep it to 3 minutes or less so you can read in the elevator, waiting in lines, in the bathroom...😝 </p>
+<p class=""> </p>
+</div>
