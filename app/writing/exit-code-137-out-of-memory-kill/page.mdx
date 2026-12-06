@@ -6,8 +6,6 @@ export const metadata = {
 
 # Exit code 137: find and fix an out-of-memory kill
 
-<br />
-
 Exit code 137 means your program was killed. In a container (a program run in isolation, which can be given its own memory limit), the usual cause is running out of memory.
 
 Below is how I found the cause of mysterious crashes in my app's Docker container on Railway, a hosting service. The app turns a song and lyrics into a video with ffmpeg, a command-line tool for audio and video. In six jobs, ffmpeg died about 2 seconds after it started. I concluded the operating system killed it for using too much memory.

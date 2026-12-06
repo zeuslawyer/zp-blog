@@ -19,7 +19,7 @@ export function PostDate() {
   // Split the ISO string instead of new Date(): avoids timezone shifts to the day before.
   const [year, month, day] = post.date.split('-').map(Number);
   return (
-    <time dateTime={post.date} className="block mt-2 text-sm text-muted tabular-nums">
+    <time dateTime={post.date} className="block mt-2 mb-6 text-sm text-muted tabular-nums">
       {day} {MONTHS[month - 1]} {year}
     </time>
   );
