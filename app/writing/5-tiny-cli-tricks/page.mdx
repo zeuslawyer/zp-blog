@@ -1,66 +1,163 @@
 export const metadata = {
-  title: '5 Tiny CLI Tricks You (Probably) Didn’t Know',
+  title: 'Five Terminal Commands to Search, Format, Share and Time Your Work',
+  description:
+    'Five short terminal commands: find an old command, find the commit that added a line, pretty-print JSON, share localhost, and time a command. Each one is explained part by part, with a way to check it worked.',
   alternates: {
     canonical: '/writing/5-tiny-cli-tricks',
   },
 };
 
-# 5 Tiny CLI Tricks You (Probably) Didn’t Know
+# Five Terminal Commands to Search, Format, Share and Time Your Work
 
 <br />
 
-A lightning-round of command-line nuggets to level-up your dev workflow.
+Each command below solves one everyday problem in one line. Each section gives the problem, what every part of the command does, and a way to check it worked. They run on macOS and Linux.
 
-## 1. **`history | grep` + `fzf` = instant recall**
+Two ideas from the shell (the program that reads what you type in the terminal) recur. A **pipe**, written `|`, sends the output of the command on its left into the command on its right. **Redirection**, written `>`, sends output to a file instead of the screen.
 
-Fish out that elusive command you ran last Tuesday:
+## 1. Find an old command with Ctrl-R and fzf
+
+**Problem:** you ran a long `docker` command last week and cannot retype it.
+
+`fzf` is a program that reads a list of lines, lets you type to filter them, and prints the line you pick. Install it on macOS with `brew install fzf`. Then add one line to your shell's startup file so that it hooks into your terminal:
+
+```bash
+# zsh: add to ~/.zshrc
+source <(fzf --zsh)
+
+# bash: add to ~/.bashrc
+eval "$(fzf --bash)"
+```
+
+`fzf --zsh` and `fzf --bash` print a shell script that sets up Ctrl-R. In zsh, `<(...)` runs the command and hands its output to `source` as if it were a file. `source` runs it here. In bash, `$(...)` captures the output as text. `eval` runs it. Startup files rerun it per terminal.
+
+Open a new terminal and press **Ctrl-R**. A filterable list of your past commands appears. Type `docker` to narrow it, move with the arrow keys, and press **Enter**. The command is pasted onto your prompt, ready to edit or run.
+
+The `fzf` README says these shell lines exist only in recent versions of `fzf`. If `fzf --zsh` prints an error, your `fzf` may be too old: update it.
+
+You may see this recipe:
 
 ```bash
 history | grep docker | fzf
-````
+```
 
-Hit **Enter** and it pastes right back to your prompt like magic.
+`history` prints your past commands. `grep docker` keeps the lines containing "docker". `fzf` lets you pick one. But Enter only prints the chosen line. It does not paste it onto your prompt. The shell lines above also bind Ctrl-R to `fzf`: pressing Ctrl-R starts it. Pasting is what that binding adds.
 
----
+**Check it:** press Ctrl-R after the setup. If the filter list appears, it works. If nothing appears, open a new terminal so the startup file loads again.
 
-## 2. **Reverse-search a Git log by file *content***
+## 2. Find when a line was added with git log -S
 
-Combine `git log` with `-S` (search diff) to find when a string first appeared:
+**Problem:** a function name is in your code today. You want the commit that introduced it, and the author's reason.
 
 ```bash
 git log -S"resizeObserver" --oneline -- src/components/Layout.tsx
 ```
 
----
+- `git log` lists commits, newest first.
+- `-S"resizeObserver"` keeps only commits whose changes add or remove the text `resizeObserver`. Precisely: it keeps commits where the number of occurrences of that string changes. Git calls this the pickaxe.
+- `--oneline` prints one short line per commit: the abbreviated commit ID (called a hash) and the message.
+- `--` ends the options. Everything after it is a path.
+- `src/components/Layout.tsx` limits the search to that file. Replace it with your own path, or drop `-- <path>` to search the whole repository.
 
-## 3. **JSON-pretty print … with zero dependencies**
-
-Mac & Linux already ship with `python3`:
-
-```bash
-cat response.json | python3 -m json.tool | less
-```
-
----
-
-## 4. **One-liner port-forwarding for quick demos**
-
-Need to expose `localhost:3000`? Use SSH—no ngrok token needed.
+**Check it:** I ran the same shape on this blog's code, looking for `draft?: boolean` in `app/posts.ts`:
 
 ```bash
-ssh -R 80:localhost:3000 ssh.localhost.run
+git log -S"draft?: boolean" --oneline -- app/posts.ts
 ```
 
-Now share the generated URL on Slack and watch eyebrows rise.
+It printed one commit:
 
----
+```text
+a456e1a Add draft flag to posts: drafts render but stay off /writing and the sitemap
+```
 
-## 5. **Measure *anything* with `time` + subshell**
+Because the list is newest first, the last line is the commit that first added the string. Run `git show a456e1a` (use your own hash) to see the full change. For a pattern instead of exact text, use `-G` with a regular expression.
 
-How long does your linter actually take?
+## 3. Pretty-print JSON with Python
+
+**Problem:** an API response, or a file such as `response.json`, is one unreadable line.
+
+```bash
+python3 -m json.tool response.json
+```
+
+- `python3 -m json.tool` runs the JSON formatter that ships with Python 3. `-m` means "run this module as a program". Nothing to install if `python3` is already on your machine.
+- `response.json` is your file. Replace it with yours.
+
+**Check it:** I saved `{"a":1,"b":[1,2]}` as `r.json` and ran `python3 -m json.tool r.json`:
+
+```json
+{
+    "a": 1,
+    "b": [
+        1,
+        2
+    ]
+}
+```
+
+To format output straight from another command, pipe it in: `echo '{"a":1,"b":[1,2]}' | python3 -m json.tool`. Here `echo` stands in for any command that prints JSON. When no file name is given, `json.tool` reads from the pipe. Two options help: `--indent 2` changes the indentation, and `--sort-keys` orders the keys alphabetically.
+
+## 4. Share a local app with SSH port forwarding
+
+**Problem:** your app runs on your laptop at `localhost:3000`. A colleague wants to see it now, and you have not deployed it.
+
+```bash
+ssh -R 80:localhost:3000 localhost.run
+```
+
+`ssh` opens an encrypted connection to another computer. Here that computer is `localhost.run`, a service for this job. Its docs say no account is needed for free domains.
+
+- `-R` means remote forwarding: you ask the far server to listen on a port and send whatever arrives back through your connection.
+- A port is a number that picks which program on a computer receives the traffic. `80` is the port the server listens on, the standard port for web traffic.
+- `localhost:3000` is where the traffic goes on your machine. `localhost` means your own computer, and `3000` is the port your app uses. Change `3000` to match your app.
+
+The command prints a public URL. Per the `localhost.run` docs, keep it running for as long as you want the tunnel up. Closing it ends the share.
+
+**Check it:** start your app first, then run the command. Open the printed URL in a browser, or send it to your colleague. If you see your app, the tunnel works. If you see an error page, check that your app runs on the port you wrote after `localhost:`.
+
+Anyone who has the URL can reach your app while the tunnel is up. Share demo builds, not an app that holds real data. I did not run this command for this post, so the output format of the URL line is not shown here. The command comes from the `localhost.run` docs, which give `ssh -R 80:localhost:8080 localhost.run` and say to change the second number for another port.
+
+## 5. Time any command with time and a subshell
+
+**Problem:** you suspect your linter or test run got slow, and you want a number.
 
 ```bash
 time (npm run lint > /dev/null)
 ```
 
-> 💡 *Pro-tip:* wrap this in a `pre-push` hook so slow commands get caught early.
+- `time` runs the command after it, then prints how long it took.
+- `( ... )` runs what is inside in a **subshell**: a temporary child shell. `time` then measures the whole group. Because of the parentheses, you can time several commands together as one group.
+- `> /dev/null` redirects normal output to `/dev/null`, a file that discards everything written to it. The lint output does not flood your terminal. Error messages still show, because errors go to a separate output channel (called stderr), which `>` does not redirect.
+- `npm run lint` is an example. Put any command there.
+
+**Check it:** time something with a known length. I ran `time (sleep 0.2 > /dev/null)` in zsh:
+
+```text
+( sleep 0.2 > /dev/null; )  0.00s user 0.00s system 0% cpu 0.206 total
+```
+
+zsh prints the timed command first, then the times.
+
+The same command in bash prints:
+
+```text
+real 0m0.205s
+user 0m0.001s
+sys 0m0.001s
+```
+
+The sleep lasts 0.2 seconds, and both shells report about that: `total` in zsh, `real` in bash. That is the elapsed time on the clock. `user` and `system` (`sys` in bash) are seconds of processor work, which is near zero because `sleep` only waits.
+
+## When to reach for each command
+
+- You remember part of a past command: Ctrl-R with `fzf`.
+- You know a string and want to know when and why it entered the code: `git log -S`. Use `-G` when you need a pattern.
+- You have JSON on screen or in a file and cannot read it: `python3 -m json.tool`.
+- Someone needs to see an app that only runs on your machine, briefly: `ssh -R`. Stop it when the demo ends.
+- You want a number before you decide whether something is slow: `time ( ... )`.
+
+## Sources
+
+- [`fzf` README](https://github.com/junegunn/fzf): shell integration and Ctrl-R.
+- [`localhost.run` docs](https://localhost.run/docs/): the `ssh -R` command and free domains.

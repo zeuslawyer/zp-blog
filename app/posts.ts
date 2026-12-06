@@ -41,7 +41,7 @@ export const posts: Post[] = [
   },
   {
     slug: '5-tiny-cli-tricks',
-    title: '5 Tiny CLI Tricks You (Probably) Didn’t Know',
+    title: 'Five Terminal Commands to Search, Format, Share and Time Your Work',
     date: '2025-06-11',
     tags: ['tech'],
   },
