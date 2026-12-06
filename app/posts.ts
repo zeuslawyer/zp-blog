@@ -73,7 +73,7 @@ export const posts: Post[] = [
   {
     slug: "good-vs-noticed",
     title: "The job search isn't about being good. It's about being good and noticed.",
-    date: '2025-12-10',
+    date: '2024-12-10',
     tags: [],
   },
   {
