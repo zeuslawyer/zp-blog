@@ -54,7 +54,7 @@ export const posts: Post[] = [
   },
   {
     slug: "ai-harness-engineering-vs-prompting",
-    title: "What Separates AI Hobbyists From AI Engineers?",
+    title: "The 'engineering' in AI Engineering",
     date: '2025-12-30',
     tags: [],
   },
