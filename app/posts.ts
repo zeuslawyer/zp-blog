@@ -36,7 +36,7 @@ export const posts: Post[] = [
   {
     slug: '6-sneaky-javascript-patterns',
     title: '6 Sneaky JavaScript Patterns to Cut Boilerplate',
-    date: '2026-06-30',
+    date: '2025-10-15',
     tags: ['tech'],
   },
   {
