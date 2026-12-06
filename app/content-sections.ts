@@ -87,7 +87,7 @@ export function pickSectionHighlights(section: ContentSection): ContentItem[] {
 export const contentSections: ContentSection[] = [
   {
     title: 'Conferences / Public speaking',
-    featured: ['7HpYVkCJPjI', 'yF7drdhgMMA', 'T5u6-22cQAU', '4LwbR7hqrq8'],
+    featured: ['yF7drdhgMMA', 'T5u6-22cQAU', '4LwbR7hqrq8', '7HpYVkCJPjI'],
     items: [
       {
         title: "Chainlink's Annual SmartCon Conference - NY - Q4 2025",
