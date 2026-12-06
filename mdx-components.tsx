@@ -9,19 +9,41 @@ type ListItemProps = ComponentPropsWithoutRef<'li'>;
 type AnchorProps = ComponentPropsWithoutRef<'a'>;
 type BlockquoteProps = ComponentPropsWithoutRef<'blockquote'>;
 
+// mdxRs runs no rehype plugins, so headings get no ids. We build them here so
+// in-post table-of-contents links like [Step 1](#step-1) can jump to them.
+function flattenChildrenToText(node: React.ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(flattenChildrenToText).join('');
+  if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
+    return flattenChildrenToText(node.props.children);
+  }
+  return '';
+}
+
+function buildHeadingId(children: React.ReactNode): string {
+  return flattenChildrenToText(children)
+    .toLowerCase()
+    .replace(/ /g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 const components = {
   h1: (props: HeadingProps) => (
     <h1 className="font-medium pt-12 mb-0" {...props} />
   ),
   h2: (props: HeadingProps) => (
     <h2
-      className="text-gray-800 dark:text-zinc-200 font-medium mt-8 mb-3"
+      id={buildHeadingId(props.children)}
+      className="text-gray-800 dark:text-zinc-200 font-medium mt-8 mb-3 scroll-mt-8"
       {...props}
     />
   ),
   h3: (props: HeadingProps) => (
     <h3
-      className="text-gray-800 dark:text-zinc-200 font-medium mt-8 mb-3"
+      id={buildHeadingId(props.children)}
+      className="text-gray-800 dark:text-zinc-200 font-medium mt-8 mb-3 scroll-mt-8"
       {...props}
     />
   ),
