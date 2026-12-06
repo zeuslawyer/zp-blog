@@ -1,6 +1,7 @@
 import React, { ComponentPropsWithoutRef } from 'react';
 import Link from 'next/link';
 import { highlight } from 'sugar-high';
+import { PostDate } from './app/post-date';
 
 type HeadingProps = ComponentPropsWithoutRef<'h1'>;
 type ParagraphProps = ComponentPropsWithoutRef<'p'>;
@@ -31,7 +32,10 @@ function buildHeadingId(children: React.ReactNode): string {
 
 const components = {
   h1: (props: HeadingProps) => (
-    <h1 className="text-2xl font-semibold tracking-tight pt-12 mb-0" {...props} />
+    <>
+      <h1 className="text-2xl font-semibold tracking-tight pt-12 mb-0" {...props} />
+      <PostDate />
+    </>
   ),
   h2: (props: HeadingProps) => (
     <h2
