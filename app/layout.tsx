@@ -4,7 +4,8 @@ import { Inter } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { SiteNav } from './site-nav';
 
-const inter = Inter({ subsets: ['latin'] });
+// Inter is a fallback after the Apple system fonts; see --font-sans in globals.css.
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://zp-blog.vercel.app'),
@@ -24,10 +25,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.className}`}>
-      <body className="antialiased tracking-tight">
-        <div className="min-h-screen flex flex-col justify-between pt-0 md:pt-8 p-8 dark:bg-zinc-950 bg-white text-gray-900 dark:text-zinc-200">
-          <main className="max-w-[60ch] mx-auto w-full space-y-6">
+    <html lang="en" className={`dark ${inter.variable}`}>
+      <body className="antialiased">
+        <div className="min-h-screen flex flex-col justify-between pt-0 md:pt-8 p-8">
+          <main className="max-w-[60ch] mx-auto w-full space-y-8">
             {children}
           </main>
           <Footer />
@@ -47,7 +48,7 @@ function Footer() {
   ];
 
   return (
-    <footer className="mt-12 text-center space-y-2">
+    <footer className="mt-16 pt-8 border-t border-hairline text-center space-y-2">
       <SiteNav />
       <div className="flex justify-center space-x-4 tracking-tight">
         {links.map((link) => (
@@ -56,7 +57,7 @@ function Footer() {
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-gray-400 dark:text-gray-500 hover:text-blue-500 transition-colors duration-200"
+            className="text-muted hover:text-link transition-colors duration-200"
           >
             {link.name}
           </a>

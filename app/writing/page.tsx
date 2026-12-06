@@ -15,18 +15,18 @@ export default function WritingPage() {
 
   return (
     <section>
-      <h1 className="font-medium pt-12 mb-8">Writing</h1>
+      <h1 className="text-2xl font-semibold tracking-tight pt-12 mb-10">Writing</h1>
       <div className="space-y-6">
         {sorted.map((post) => (
           <div key={post.slug}>
             <Link
               href={`/writing/${post.slug}`}
-              className="text-gray-900 dark:text-zinc-100 hover:text-blue-500 dark:hover:text-blue-400 font-medium"
+              className="font-medium text-fg hover:text-link transition-colors"
             >
               {post.title}
             </Link>
-            <div className="text-sm text-gray-500 dark:text-zinc-400">
-              {post.date} · {post.tags.join(', ')}
+            <div className="text-sm text-muted">
+              {post.date}{post.tags.length > 0 && ` · ${post.tags.join(', ')}`}
             </div>
           </div>
         ))}

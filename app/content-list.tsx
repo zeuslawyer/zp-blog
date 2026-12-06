@@ -1,7 +1,6 @@
 import type { ContentItem } from './speaking-content';
 
-const linkClass =
-  'text-gray-900 dark:text-zinc-100 hover:text-blue-500 dark:hover:text-blue-400';
+const linkClass = 'text-fg hover:text-link transition-colors';
 
 /**
  * Show talks and resources from speaking-content.ts. Used on /speaking and the landing page.
@@ -34,7 +33,7 @@ export function ItemList({ items }: { items: ContentItem[] }) {
                 {item.title}
               </a>
               {item.note && (
-                <span className="text-sm text-gray-500 dark:text-zinc-400">
+                <span className="text-sm text-muted">
                   {' '}
                   ({item.note})
                 </span>
@@ -62,12 +61,12 @@ function VideoCard({ item }: { item: ContentItem }) {
           src={`https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg`}
           alt=""
           loading="lazy"
-          className="w-full aspect-video object-cover rounded-lg bg-gray-100 dark:bg-zinc-900"
+          className="w-full aspect-video object-cover rounded-xl bg-surface group-hover:opacity-80 transition-opacity"
         />
         <span className="block mt-2 text-sm font-medium">{item.title}</span>
       </a>
       {(item.note || item.eventUrl) && (
-        <div className="text-sm text-gray-500 dark:text-zinc-400">
+        <div className="text-sm text-muted">
           {item.note}
           {item.note && item.eventUrl && ' · '}
           {item.eventUrl && (
@@ -75,7 +74,7 @@ function VideoCard({ item }: { item: ContentItem }) {
               href={item.eventUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-blue-500"
+              className="hover:text-link transition-colors"
             >
               event page
             </a>

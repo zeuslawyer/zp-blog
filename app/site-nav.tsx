@@ -18,7 +18,7 @@ export function SiteNav() {
         <Link
           key={link.href}
           href={link.href}
-          className="text-gray-400 dark:text-gray-500 hover:text-blue-500 transition-colors duration-200"
+          className="text-muted hover:text-link transition-colors duration-200"
         >
           {link.name}
         </Link>

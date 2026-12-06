@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function SpeakingPage() {
   return (
     <section>
-      <h1 className="font-medium pt-12 mb-8">
+      <h1 className="text-2xl font-semibold tracking-tight pt-12 mb-10">
         Developer Education / DevX Content
       </h1>
       <div className="space-y-12">
@@ -22,7 +22,7 @@ export default function SpeakingPage() {
           <div key={section.title} className="space-y-6">
             <h2
               id={buildSectionId(section.title)}
-              className="text-lg font-medium scroll-mt-8"
+              className="text-lg font-semibold tracking-tight scroll-mt-8"
             >
               {section.title}
             </h2>
@@ -31,7 +31,7 @@ export default function SpeakingPage() {
                 href={section.playlist.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-blue-500"
+                className="inline-block mb-2 text-sm text-link hover:underline underline-offset-4"
               >
                 Full &quot;{section.playlist.title}&quot; playlist →
               </a>
@@ -39,7 +39,7 @@ export default function SpeakingPage() {
             {section.items && <ItemList items={section.items} />}
             {section.subsections?.map((sub) => (
               <div key={sub.title} className="space-y-4">
-                <h3 className="font-medium text-gray-700 dark:text-zinc-300">
+                <h3 className="font-medium text-muted">
                   {sub.title}
                 </h3>
                 <ItemList items={sub.items} />

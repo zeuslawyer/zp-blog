@@ -31,35 +31,35 @@ function buildHeadingId(children: React.ReactNode): string {
 
 const components = {
   h1: (props: HeadingProps) => (
-    <h1 className="font-medium pt-12 mb-0" {...props} />
+    <h1 className="text-2xl font-semibold tracking-tight pt-12 mb-0" {...props} />
   ),
   h2: (props: HeadingProps) => (
     <h2
       id={buildHeadingId(props.children)}
-      className="text-gray-800 dark:text-zinc-200 font-medium mt-8 mb-3 scroll-mt-8"
+      className="font-semibold tracking-tight mt-10 mb-3 scroll-mt-8"
       {...props}
     />
   ),
   h3: (props: HeadingProps) => (
     <h3
       id={buildHeadingId(props.children)}
-      className="text-gray-800 dark:text-zinc-200 font-medium mt-8 mb-3 scroll-mt-8"
+      className="font-semibold tracking-tight mt-10 mb-3 scroll-mt-8"
       {...props}
     />
   ),
-  h4: (props: HeadingProps) => <h4 className="font-medium" {...props} />,
+  h4: (props: HeadingProps) => <h4 className="font-semibold tracking-tight" {...props} />,
   p: (props: ParagraphProps) => (
-    <p className="text-gray-800 dark:text-zinc-300 leading-snug" {...props} />
+    <p className="leading-relaxed" {...props} />
   ),
   ol: (props: ListProps) => (
     <ol
-      className="text-gray-800 dark:text-zinc-300 list-decimal pl-5 space-y-2"
+      className="list-decimal pl-5 space-y-2"
       {...props}
     />
   ),
   ul: (props: ListProps) => (
     <ul
-      className="text-gray-800 dark:text-zinc-300 list-disc pl-5 space-y-1"
+      className="list-disc pl-5 space-y-1"
       {...props}
     />
   ),
@@ -74,7 +74,7 @@ const components = {
     // mdxRs leaves '&' in link URLs encoded as '&amp;', which breaks query strings.
     const href = rawHref?.replaceAll('&amp;', '&');
     const className =
-      'text-blue-500 hover:text-blue-700 dark:text-gray-400 hover:dark:text-gray-300 dark:underline dark:underline-offset-2 dark:decoration-gray-800';
+      'text-link hover:underline underline-offset-4';
     if (href?.startsWith('/')) {
       return (
         <Link href={href} className={className} {...props}>
@@ -127,7 +127,7 @@ const components = {
   ),
   blockquote: (props: BlockquoteProps) => (
     <blockquote
-      className="ml-[0.075em] border-l-3 border-gray-300 pl-4 text-gray-700 dark:border-zinc-600 dark:text-zinc-300"
+      className="ml-[0.075em] border-l-2 border-hairline pl-4 text-muted"
       {...props}
     />
   ),

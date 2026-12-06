@@ -8,7 +8,7 @@ import {
 import { ItemList } from './content-list';
 
 const moreLinkClass =
-  'text-sm text-blue-500 hover:text-blue-700 dark:hover:text-blue-400 whitespace-nowrap';
+  'text-sm text-link hover:underline underline-offset-4 whitespace-nowrap';
 
 /** Landing page: the 5 newest published posts with their dates, then a link to /writing. */
 export function LatestPosts() {
@@ -24,13 +24,13 @@ export function LatestPosts() {
           >
             <Link
               href={`/writing/${post.slug}`}
-              className="text-gray-900 dark:text-zinc-100 hover:text-blue-500 dark:hover:text-blue-400"
+              className="text-fg hover:text-link transition-colors"
             >
               {post.title}
             </Link>
             <time
               dateTime={post.date}
-              className="text-sm text-gray-500 dark:text-zinc-400 tabular-nums whitespace-nowrap"
+              className="text-sm text-muted tabular-nums whitespace-nowrap"
             >
               {post.date}
             </time>
@@ -54,7 +54,7 @@ export function SpeakingHighlights() {
       {speakingSections.map((section) => (
         <div key={section.title} className="space-y-4">
           <div className="flex items-baseline justify-between gap-4">
-            <h3 className="font-medium text-gray-700 dark:text-zinc-300">
+            <h3 className="font-medium text-muted">
               {section.title}
             </h3>
             <Link
