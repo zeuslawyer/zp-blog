@@ -5,7 +5,7 @@ import {
   buildSectionId,
   pickSectionHighlights
 } from './content-sections';
-import { ItemList } from './content-list';
+import { ItemList, listLinkClass } from './content-list';
 
 const moreLinkClass =
   'text-sm text-link hover:underline underline-offset-4 whitespace-nowrap';
@@ -24,7 +24,7 @@ export function LatestPosts() {
           >
             <Link
               href={`/writing/${post.slug}`}
-              className="text-fg hover:text-link transition-colors"
+              className={listLinkClass}
             >
               {post.title}
             </Link>

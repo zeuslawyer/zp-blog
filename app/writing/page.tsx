@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { listPublishedPosts } from '../posts';
+import { listLinkClass } from '../content-list';
 
 export const metadata: Metadata = {
   title: 'Writing',
@@ -21,7 +22,7 @@ export default function WritingPage() {
           <div key={post.slug}>
             <Link
               href={`/writing/${post.slug}`}
-              className="font-medium text-fg hover:text-link transition-colors"
+              className={`font-medium ${listLinkClass}`}
             >
               {post.title}
             </Link>

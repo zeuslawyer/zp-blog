@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { listLinkClass } from '../content-list';
 
 export const metadata: Metadata = {
   title: 'Easier Said Than Done (Podcast)',
@@ -34,7 +35,7 @@ export default function PodcastPage() {
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-fg hover:text-link transition-colors"
+              className={listLinkClass}
             >
               {link.name}
             </a>

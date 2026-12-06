@@ -1,6 +1,10 @@
 import type { ContentItem } from './content-sections';
 
-const linkClass = 'text-fg hover:text-link transition-colors';
+const cardLinkClass = 'text-fg hover:text-link transition-colors';
+
+// Faint underline so list titles read as links on touch screens (no hover there).
+export const listLinkClass =
+  'text-fg underline decoration-muted/50 underline-offset-4 hover:text-link hover:decoration-link transition-colors';
 
 /**
  * Show talks and resources from content-sections.ts. Used on /content and the landing page.
@@ -28,7 +32,7 @@ export function ItemList({ items }: { items: ContentItem[] }) {
                 href={item.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={linkClass}
+                className={listLinkClass}
               >
                 {item.title}
               </a>
@@ -54,7 +58,7 @@ function VideoCard({ item }: { item: ContentItem }) {
         href={item.url}
         target="_blank"
         rel="noopener noreferrer"
-        className={`group block ${linkClass}`}
+        className={`group block ${cardLinkClass}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
