@@ -2,14 +2,15 @@ import Link from 'next/link';
 
 /**
  * Site links shown in the shared header and footer on every page.
- * Takes no props. Returns a <nav> with "home" (/) and "writing" (/writing, the list of all posts) and
- * "speaking" (/speaking, talks and DevX content).
+ * Takes no props. Returns a <nav> with "home" (/), "writing" (/writing, the list of all posts),
+ * "content" (/content, talks and DevX content) and "podcast" (/podcast).
  */
 export function SiteNav() {
   const links = [
     { name: 'home', href: '/' },
     { name: 'writing', href: '/writing' },
-    { name: 'speaking', href: '/speaking' }
+    { name: 'content', href: '/content' },
+    { name: 'podcast', href: '/podcast' }
   ];
 
   return (

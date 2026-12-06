@@ -33,7 +33,7 @@ export default async function sitemap() {
     lastModified: new Date().toISOString()
   }));
 
-  const routes = ['', '/writing', '/speaking'].map((route) => ({
+  const routes = ['', '/writing', '/content', '/podcast'].map((route) => ({
     url: `${SITE_URL}${route}`,
     lastModified: new Date().toISOString()
   }));

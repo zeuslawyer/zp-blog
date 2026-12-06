@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { listPublishedPosts } from './posts';
 import {
-  speakingSections,
+  contentSections,
   buildSectionId,
   pickSectionHighlights
-} from './speaking-content';
+} from './content-sections';
 import { ItemList } from './content-list';
 
 const moreLinkClass =
@@ -45,20 +45,20 @@ export function LatestPosts() {
 }
 
 /**
- * Landing page: a short preview of each section on /speaking (talks, videos, written
- * resources), each with a "See all →" link to that section on /speaking.
+ * Landing page: a short preview of each section on /content (talks, videos, written
+ * resources), each with a "See all →" link to that section on /content.
  */
-export function SpeakingHighlights() {
+export function ContentHighlights() {
   return (
     <div className="space-y-10">
-      {speakingSections.map((section) => (
+      {contentSections.map((section) => (
         <div key={section.title} className="space-y-4">
           <div className="flex items-baseline justify-between gap-4">
             <h3 className="font-medium text-muted">
               {section.title}
             </h3>
             <Link
-              href={`/speaking#${buildSectionId(section.title)}`}
+              href={`/content#${buildSectionId(section.title)}`}
               className={moreLinkClass}
             >
               See all →

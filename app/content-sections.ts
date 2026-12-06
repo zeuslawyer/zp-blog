@@ -1,7 +1,8 @@
 /**
- * Talks, videos and written resources listed on /speaking.
+ * Talks, videos and written resources listed on /content.
  * Each section has items, subsections (a heading plus items), or both.
  * An item with a youtubeId renders as a video thumbnail card; others as plain links.
+ * featured: youtubeIds of the videos shown first, in display order; the rest go under "More".
  */
 export type ContentItem = {
   title: string;
@@ -19,6 +20,7 @@ export type ContentSubsection = {
 export type ContentSection = {
   title: string;
   playlist?: { title: string; url: string };
+  featured?: string[];
   items?: ContentItem[];
   subsections?: ContentSubsection[];
 };
@@ -32,8 +34,8 @@ function buildVideoItem(title: string, youtubeId: string): ContentItem {
 }
 
 /**
- * Turn a section title into the anchor id used on /speaking, e.g. "Web3" -> "web3",
- * so other pages can link to /speaking#<id>.
+ * Turn a section title into the anchor id used on /content, e.g. "Web3" -> "web3",
+ * so other pages can link to /content#<id>.
  */
 export function buildSectionId(title: string): string {
   return title
@@ -42,23 +44,50 @@ export function buildSectionId(title: string): string {
     .replace(/^-|-$/g, '');
 }
 
-/**
- * Pick a few items from a section to preview on the landing page.
- * section: one entry of speakingSections. Looks at its items, then its subsections' items.
- * Returns the first 2 if the section starts with a video (two thumbnails fill one row),
- * otherwise the first 3.
- */
-export function pickSectionHighlights(section: ContentSection): ContentItem[] {
-  const items = [
+function listAllItems(section: ContentSection): ContentItem[] {
+  return [
     ...(section.items ?? []),
     ...(section.subsections?.flatMap((sub) => sub.items) ?? [])
   ];
-  return items.slice(0, items[0]?.youtubeId ? 2 : 3);
 }
 
-export const speakingSections: ContentSection[] = [
+/**
+ * Get a section's featured videos in display order.
+ * section: one entry of contentSections. Returns [] if it has no featured list.
+ * Throws if a featured youtubeId is not in the section (a typo in the data).
+ */
+export function pickFeaturedItems(section: ContentSection): ContentItem[] {
+  const all = listAllItems(section);
+  return (section.featured ?? []).map((id) => {
+    const item = all.find((i) => i.youtubeId === id);
+    if (!item) throw new Error(`Featured video ${id} not in "${section.title}"`);
+    return item;
+  });
+}
+
+/** Drop the section's featured videos from items. Used to build the "More" list. */
+export function removeFeaturedItems(
+  items: ContentItem[],
+  section: ContentSection
+): ContentItem[] {
+  return items.filter((i) => !section.featured?.includes(i.youtubeId ?? ''));
+}
+
+/**
+ * Pick a few items from a section to preview on the landing page.
+ * section: one entry of contentSections.
+ * Returns the first 2 featured videos (two thumbnails fill one row) if the section has
+ * any, otherwise its first 3 items (subsections included).
+ */
+export function pickSectionHighlights(section: ContentSection): ContentItem[] {
+  if (section.featured) return pickFeaturedItems(section).slice(0, 2);
+  return listAllItems(section).slice(0, 3);
+}
+
+export const contentSections: ContentSection[] = [
   {
     title: 'Conferences / Public speaking',
+    featured: ['7HpYVkCJPjI', 'yF7drdhgMMA', 'T5u6-22cQAU', '4LwbR7hqrq8'],
     items: [
       {
         title: "Chainlink's Annual SmartCon Conference - NY - Q4 2025",
@@ -97,7 +126,8 @@ export const speakingSections: ContentSection[] = [
     ]
   },
   {
-    title: 'Cartesia.ai Voice Agent Builders',
+    title: 'Voice AI Agents (Cartesia)',
+    featured: ['nlq6nH3kgZU', '0GW7xX5nT4Y', 'mQeTvjn6MAc', 'zFchFdePjAU'],
     playlist: {
       title: 'Building With Cartesia',
       url: 'https://www.youtube.com/playlist?list=PLKpbmo98clzE'
@@ -218,32 +248,12 @@ export const speakingSections: ContentSection[] = [
             'xw7vzHsvurw'
           )
         ]
-      },
-      {
-        title: 'Monthly changelogs',
-        items: [
-          buildVideoItem(
-            'Cartesia September 2026 Changelog — Ink-2 STT/ASR, Managed Agents & More',
-            'WybZliZbFKM'
-          ),
-          buildVideoItem(
-            'Cartesia August 2026 Changelog — Sonic 3.6, Managed Agents & More',
-            'IJb8QB_C5i4'
-          ),
-          buildVideoItem(
-            'Cartesia AI July 2026 Changelog & Product Updates',
-            'x-9psI3HqYE'
-          ),
-          buildVideoItem(
-            'Cartesia AI June 2026 Changelog & Product Updates',
-            'qglf7qs5ZIg'
-          )
-        ]
       }
     ]
   },
   {
     title: 'Web3',
+    featured: ['ZrbDN9Svank', 'Z7UNjk_roXI', 't5eVm4bTnzo', '4lfNmxafST4'],
     items: [
       {
         title: 'What is the ABI in EVM programming',
@@ -268,7 +278,7 @@ export const speakingSections: ContentSection[] = [
     ]
   },
   {
-    title: 'Global Blogs / Resources',
+    title: 'Third Party Publications',
     subsections: [
       {
         title: 'freeCodeCamp handbooks',
@@ -341,7 +351,7 @@ export const speakingSections: ContentSection[] = [
     ]
   },
   {
-    title: 'Misc',
+    title: 'My YouTube Channel',
     items: [
       {
         title: 'My YouTube channel',

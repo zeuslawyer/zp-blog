@@ -1,9 +1,9 @@
-import type { ContentItem } from './speaking-content';
+import type { ContentItem } from './content-sections';
 
 const linkClass = 'text-fg hover:text-link transition-colors';
 
 /**
- * Show talks and resources from speaking-content.ts. Used on /speaking and the landing page.
+ * Show talks and resources from content-sections.ts. Used on /content and the landing page.
  * items: the entries to show. Items with a youtubeId become a grid of thumbnail cards;
  * the rest become a plain link list. All links open in a new tab.
  */
