@@ -294,3 +294,10 @@ export const posts: Post[] = [
   },
   // END kajabi-import
 ];
+
+/** Posts shown to readers: drafts removed, newest first. Used by /writing and the landing page. */
+export function listPublishedPosts(): Post[] {
+  return posts
+    .filter((post) => !post.draft)
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+}

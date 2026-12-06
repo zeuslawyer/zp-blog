@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { posts } from '../posts';
+import { listPublishedPosts } from '../posts';
 
 export const metadata: Metadata = {
   title: 'Writing',
@@ -11,9 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default function WritingPage() {
-  const sorted = posts
-    .filter((post) => !post.draft)
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
+  const sorted = listPublishedPosts();
 
   return (
     <section>

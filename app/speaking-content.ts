@@ -31,6 +31,31 @@ function buildVideoItem(title: string, youtubeId: string): ContentItem {
   };
 }
 
+/**
+ * Turn a section title into the anchor id used on /speaking, e.g. "Web3" -> "web3",
+ * so other pages can link to /speaking#<id>.
+ */
+export function buildSectionId(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+/**
+ * Pick a few items from a section to preview on the landing page.
+ * section: one entry of speakingSections. Looks at its items, then its subsections' items.
+ * Returns the first 2 if the section starts with a video (two thumbnails fill one row),
+ * otherwise the first 3.
+ */
+export function pickSectionHighlights(section: ContentSection): ContentItem[] {
+  const items = [
+    ...(section.items ?? []),
+    ...(section.subsections?.flatMap((sub) => sub.items) ?? [])
+  ];
+  return items.slice(0, items[0]?.youtubeId ? 2 : 3);
+}
+
 export const speakingSections: ContentSection[] = [
   {
     title: 'Conferences / Public speaking',

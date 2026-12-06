@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
-import {
-  speakingSections,
-  type ContentItem
-} from '../speaking-content';
+import { speakingSections, buildSectionId } from '../speaking-content';
+import { ItemList } from '../content-list';
 
 export const metadata: Metadata = {
   title: 'Developer Education / DevX Content',
@@ -13,88 +11,6 @@ export const metadata: Metadata = {
   }
 };
 
-const linkClass =
-  'text-gray-900 dark:text-zinc-100 hover:text-blue-500 dark:hover:text-blue-400';
-
-/** Show a list of items: videos as a grid of thumbnail cards, other items as a link list. */
-function ItemList({ items }: { items: ContentItem[] }) {
-  const videos = items.filter((item) => item.youtubeId);
-  const links = items.filter((item) => !item.youtubeId);
-
-  return (
-    <>
-      {videos.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          {videos.map((item) => (
-            <VideoCard key={item.url} item={item} />
-          ))}
-        </div>
-      )}
-      {links.length > 0 && (
-        <ul className="space-y-2">
-          {links.map((item) => (
-            <li key={item.url}>
-              <a
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={linkClass}
-              >
-                {item.title}
-              </a>
-              {item.note && (
-                <span className="text-sm text-gray-500 dark:text-zinc-400">
-                  {' '}
-                  ({item.note})
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
-  );
-}
-
-/** One video: a 16:9 YouTube thumbnail with its title below; opens YouTube in a new tab. */
-function VideoCard({ item }: { item: ContentItem }) {
-  return (
-    <div>
-      <a
-        href={item.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`group block ${linkClass}`}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={`https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg`}
-          alt=""
-          loading="lazy"
-          className="w-full aspect-video object-cover rounded-lg bg-gray-100 dark:bg-zinc-900"
-        />
-        <span className="block mt-2 text-sm font-medium">{item.title}</span>
-      </a>
-      {(item.note || item.eventUrl) && (
-        <div className="text-sm text-gray-500 dark:text-zinc-400">
-          {item.note}
-          {item.note && item.eventUrl && ' · '}
-          {item.eventUrl && (
-            <a
-              href={item.eventUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-blue-500"
-            >
-              event page
-            </a>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export default function SpeakingPage() {
   return (
     <section>
@@ -104,7 +20,12 @@ export default function SpeakingPage() {
       <div className="space-y-12">
         {speakingSections.map((section) => (
           <div key={section.title} className="space-y-6">
-            <h2 className="text-lg font-medium">{section.title}</h2>
+            <h2
+              id={buildSectionId(section.title)}
+              className="text-lg font-medium scroll-mt-8"
+            >
+              {section.title}
+            </h2>
             {section.playlist && (
               <a
                 href={section.playlist.url}
