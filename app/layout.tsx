@@ -2,6 +2,7 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/react';
+import { SiteNav } from './site-nav';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -11,8 +12,8 @@ export const metadata: Metadata = {
     canonical: '/'
   },
   title: {
-    default: 'John Smith',
-    template: '%s | John Smith'
+    default: 'Zubin Pratap',
+    template: '%s | Zubin Pratap'
   },
   description: 'My portfolio, blog, and personal website.'
 };
@@ -39,14 +40,15 @@ export default function RootLayout({
 
 function Footer() {
   const links = [
-    { name: '@johnsmith', url: 'https://x.com/johnsmith' },
-    { name: 'youtube', url: 'https://www.youtube.com/@johnsmith' },
-    { name: 'linkedin', url: 'https://www.linkedin.com/in/johnsmith' },
-    { name: 'github', url: 'https://github.com/johnsmith' }
+    { name: '@zubinpratap', url: 'https://x.com/zubinpratap' },
+    { name: 'youtube', url: 'https://www.youtube.com/@zubinpratap' },
+    { name: 'linkedin', url: 'https://www.linkedin.com/in/zubinpratap' },
+    { name: 'github', url: 'https://github.com/zeuslawyer' }
   ];
 
   return (
-    <footer className="mt-12 text-center">
+    <footer className="mt-12 text-center space-y-2">
+      <SiteNav />
       <div className="flex justify-center space-x-4 tracking-tight">
         {links.map((link) => (
           <a
