@@ -1,6 +1,5 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Inter } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { ThemeProvider } from 'next-themes';
@@ -47,10 +46,7 @@ export default function RootLayout({
 
 function Header() {
   return (
-    <header className="max-w-[60ch] mx-auto w-full flex items-center justify-between pt-8 md:pt-0 mb-8 tracking-tight">
-      <Link href="/" className="text-muted hover:text-fg transition-colors duration-200">
-        Zubin Pratap
-      </Link>
+    <header className="max-w-[60ch] mx-auto w-full flex items-center justify-end pt-8 md:pt-0 mb-8 tracking-tight">
       <div className="flex items-center gap-4">
         <SiteNav />
         <ThemeToggle />
