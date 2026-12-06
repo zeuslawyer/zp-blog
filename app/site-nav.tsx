@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 /**
- * Site links shown in the footer on every page and in the header of blog posts.
+ * Site links shown in the shared header and footer on every page.
  * Takes no props. Returns a <nav> with "home" (/) and "writing" (/writing, the list of all posts) and
  * "speaking" (/speaking, talks and DevX content).
  */
