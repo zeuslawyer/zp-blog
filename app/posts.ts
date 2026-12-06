@@ -9,6 +9,13 @@ export type Post = {
 // Newest first. Add one entry here whenever you add a post under app/writing/<slug>.
 export const posts: Post[] = [
   {
+    slug: 'precision-recall-two-mistakes-accuracy-hides',
+    title: 'Precision and recall: the two mistakes accuracy hides',
+    date: '2026-12-06',
+    tags: ['tech'],
+    draft: true,
+  },
+  {
     slug: 'exit-code-137-out-of-memory-kill',
     title: 'Exit code 137: find and fix an out-of-memory kill',
     date: '2026-12-06',
