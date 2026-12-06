@@ -28,7 +28,7 @@ export default function ContentPage() {
           <div key={section.title} className="space-y-6">
             <h2
               id={buildSectionId(section.title)}
-              className="text-lg font-semibold tracking-tight scroll-mt-8"
+              className="text-xl font-semibold tracking-tight scroll-mt-8"
             >
               {section.title}
             </h2>

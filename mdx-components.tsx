@@ -36,14 +36,14 @@ const components = {
   h2: (props: HeadingProps) => (
     <h2
       id={buildHeadingId(props.children)}
-      className="font-semibold tracking-tight mt-10 mb-3 scroll-mt-8"
+      className="text-xl font-semibold tracking-tight mt-12 mb-3 scroll-mt-8"
       {...props}
     />
   ),
   h3: (props: HeadingProps) => (
     <h3
       id={buildHeadingId(props.children)}
-      className="font-semibold tracking-tight mt-10 mb-3 scroll-mt-8"
+      className="text-lg font-semibold tracking-tight mt-10 mb-3 scroll-mt-8"
       {...props}
     />
   ),
