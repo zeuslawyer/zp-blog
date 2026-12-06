@@ -10,7 +10,7 @@ export const metadata = {
 
 A detector that never detects anything can score 90% accuracy. Precision and recall exist to expose that. Each one counts a different mistake, and you pick the one that matches the job.
 
-I had to evaluate two things in a voice agent (an AI app you talk to by voice) with these two numbers. One was semantic endpointing, which decides when the user has finished their turn so the agent can reply. The other was knowledge-base retrieval, called RAG (retrieval-augmented generation), where the agent pulls chunks of text from its knowledge base to answer a question. The rest of this post is the mental model that made the numbers readable to me.
+I had to evaluate two things in a voice agent (an AI app you talk to by voice) with these two numbers. One was semantic endpointing, which decides when the user has finished their turn so the agent can reply. The other was knowledge-base retrieval, called RAG (retrieval-augmented generation), where the agent pulls chunks of text from its knowledge base to answer a question. The rest of this post is the mental model I use to read those numbers.
 
 ## Why accuracy alone misleads
 
@@ -37,10 +37,10 @@ The system saying "event" is called a positive. "Positive" only names one side o
 
 This grid is the confusion matrix. Read each cell as a pair of words. The first word says whether the system was right. The second says what it said.
 
-- A false positive is an item the system flagged that should have been left out. It adds noise.
-- A false negative is a real item the system left out. It is information you needed and did not get.
+- A false positive is an item that should have been excluded and was included by mistake. It is incorrect information in the answer, so it adds noise.
+- A false negative is a correct, relevant item that was excluded by mistake. It is useful information the answer lacks, so coverage drops.
 
-Now count the "never fires" detector. It has TP 0, FP 0, FN 10 and TN 90. Accuracy is (TP + TN) / all items = 90 / 100 = 90%. The 10 in the FN cell is the failure that the 90% hides.
+Now count the detector from the opening, the one that says "no event" every time. Call it the "never fires" detector. It has TP 0, FP 0, FN 10 and TN 90. Accuracy is (TP + TN) / all items = 90 / 100 = 90%. The 10 in the FN cell is the failure that the 90% hides.
 
 ## Precision divides by everything the system flagged
 
@@ -50,7 +50,7 @@ I find it easiest to start with the denominator, the number under the fraction l
 precision = TP / (TP + FP)
 ```
 
-TP + FP is every item the system flagged, right or wrong. Precision asks one question: of everything the system flagged, how much was real? Low precision means false positives, which means noise in the answer.
+TP + FP is every item the system flagged, right or wrong. Precision asks one question: of everything the system flagged, how much was real? Every false positive sits in this denominator. Low precision means a noisy answer.
 
 Here is a worked case. The event is "speech started". You have 100 audio clips, and 60 of them contain a real speech start. The detector flags 80 clips, and 60 of those 80 are correct.
 
@@ -73,7 +73,7 @@ Recall uses the same numerator (the number above the fraction line, TP) and a di
 recall = TP / (TP + FN)
 ```
 
-TP + FN is every real event, caught or missed. Recall asks: of everything that was real, how much did the system find? Low recall means false negatives. Those are useful items that went missing, so the system covers less of what was real.
+TP + FN is every real event, caught or missed. Recall asks: of everything that was real, how much did the system find? Every false negative sits in this denominator. Low recall means thin coverage: useful items went missing.
 
 The 80-flag detector found all 60 real speech starts:
 
@@ -103,7 +103,7 @@ On the 10-event set from the opening, the "never fires" detector also scored 90%
 
 The first two rows use the 60-event clips. The third row uses the 10-event set from the opening. The second row has the higher accuracy and misses events. The first row has the lower accuracy and misses none.
 
-To remember which is which, say the denominator out loud. Precision divides by what the system flagged. Recall divides by what was real.
+To remember which is which, say the denominator out loud. Precision divides by what the system flagged, so it punishes noise. Recall divides by what was real, so it punishes lost coverage.
 
 ## The trade-off between precision and recall
 
@@ -112,11 +112,13 @@ Many detectors output a confidence score, a number from 0 to 1 for how sure the 
 - Raise the threshold and fewer items get flagged. False positives usually fall, so precision usually rises. False negatives usually rise, so recall usually falls.
 - Lower the threshold and more items get flagged. False negatives usually fall, so recall usually rises. False positives usually rise, so precision usually falls.
 
-A higher cutoff drops the borderline items first, and some of those are real events. That is why recall usually falls when you raise it. I write "usually" because this depends on the data. It tends to hold, but it is not a law. To see this for your detector, use a labeled test set (one where you know the true answer for each item). Score it at several thresholds. Write down precision and recall each time. The pair of numbers shows you the trade.
+The two detectors above show the same pattern in numbers: the one that flags 80 has 100% recall and 75% precision, and the one that flags 50 has 83% recall and 100% precision.
+
+I write "usually" because this depends on the data. It tends to hold, but it is not a law. To see this for your detector, use a labeled test set (one where you know the true answer for each item). Score it at several thresholds. Write down precision and recall each time. The pair of numbers shows you the trade.
 
 ## Case 1: retrieval in a RAG pipeline
 
-In RAG, a vector store (a database that finds text by meaning) holds your knowledge base as chunks of text. For each question, the system fetches the `top_k` best-matching chunks and hands them to the LLM (large language model) to write the answer. `top_k` is how many chunks to fetch.
+In RAG, a vector store (a database that holds the chunks and looks them up) holds your knowledge base as chunks of text. For each question, the system fetches the `top_k` best-matching chunks and hands them to the LLM (large language model) to write the answer. `top_k` is how many chunks to fetch.
 
 Map the four outcomes onto this job. The "event" is "this chunk is relevant to the question".
 
@@ -130,13 +132,13 @@ Set `top_k` to 50. You tend to catch all the relevant chunks, so recall tends to
 
 `top_k` is the threshold in this case. It is a cutoff on rank instead of a cutoff on score, and it moves the same two numbers in the same two directions.
 
-To score retrieval, you need a labeled answer for each test question: which chunks are relevant. Without it, FN has no meaning, because you cannot count what was missed. Ragas, a RAG evaluation library, has metrics named Context Precision and Context Recall. Its docs say Context Recall "always requires a reference to compare against". That reference is the labeled answer described above. Context Precision is rank-aware: it rewards putting relevant chunks higher than irrelevant ones. So it is close to precision as defined here, but it is not the plain TP / (TP + FP). Read the metric's page before you compare its number with your own.
+To score retrieval, you need a labeled answer for each test question: which chunks are relevant. Without it, FN has no meaning, because you cannot count what was missed. Ragas, a RAG evaluation library, has metrics named Context Precision and Context Recall. Its docs say Context Recall "always requires a reference to compare against". Context Precision is rank-aware: it rewards putting relevant chunks higher than irrelevant ones. So it is close to precision as defined here, but it is not the plain TP / (TP + FP). Read its page before you compare its number with your own.
 
 ## Case 2: turn detection in a voice agent
 
 A voice agent has to decide when the user starts and stops talking. Deciding this is called turn detection. It has two separate events, and each needs its own precision and recall.
 
-Here is a trap when you define the end event. "Stopped speaking" is not the same as "finished their turn". People pause to think, correct themselves, or take a breath, and they are not done.
+Defining the end event has a trap. "Stopped speaking" is not the same as "finished their turn". People pause to think, correct themselves, or take a breath, and they are not done.
 
 **Event 1: the user began speaking.**
 
@@ -150,7 +152,7 @@ Here is a trap when you define the end event. "Stopped speaking" is not the same
 
 One related job is voice activity detection (VAD), which decides whether a slice of audio contains speech. Test sets often hold far more silence than speech. A VAD that answers "silence" every time scores high accuracy, which is the "never fires" detector from the start of this post. Score its speech precision and recall.
 
-For timestamp events, define these terms before you compute any score:
+For timestamp events, settle these four points before you compute any score:
 
 - What counts as a match between a predicted and a labeled timestamp. Use a tolerance window, for example "within some number of milliseconds". Choose the number for your product.
 - The target speaker.
@@ -168,7 +170,7 @@ Ask which mistake costs more in the product. Then follow that cost to the metric
 
 Three contrasting cases show the choice:
 
-- Smoke detector. A miss means a fire goes unnoticed, so a false negative costs more. Prioritize recall and accept some false alarms.
+- Smoke detector. A miss means a fire goes unnoticed. If you judge that worse than a false alarm, prioritize recall and accept some false alarms.
 - Start-of-speech event that stops the agent's playback. A false positive silences the agent for no reason. A false negative means the system misses the user's start, so their speech may not reach the rest of the pipeline. If false interruptions annoy your users more, precision matters more, and the 100% precision, 83% recall detector from the worked case suits that job. If lost speech costs more, favour recall.
 - End-of-turn event. Both mistakes hurt. A false positive cuts the user off. A false negative leaves dead air. Neither answer is free, so the product decides which to avoid more, and you tune the threshold to match.
 
@@ -179,3 +181,4 @@ Finally, when a model reports 90% accuracy, ask three things. What did it detect
 - [Precision and recall on Wikipedia](https://en.wikipedia.org/wiki/Precision_and_recall)
 - [Ragas Context Precision](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_precision/)
 - [Ragas Context Recall](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_recall/)
+
