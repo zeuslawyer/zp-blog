@@ -72,7 +72,7 @@ const components = {
     <em className="font-medium" {...props} />
   ),
   strong: (props: ComponentPropsWithoutRef<'strong'>) => (
-    <strong className="font-medium" {...props} />
+    <strong className="font-semibold" {...props} />
   ),
   a: ({ href: rawHref, children, ...props }: AnchorProps) => {
     // mdxRs leaves '&' in link URLs encoded as '&amp;', which breaks query strings.
