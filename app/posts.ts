@@ -55,7 +55,7 @@ export const posts: Post[] = [
   {
     slug: "ai-harness-engineering-vs-prompting",
     title: "The 'Engineering' in AI Engineering",
-    date: '2025-12-30',
+    date: '2026-11-11',
     tags: [],
   },
   {
@@ -67,7 +67,7 @@ export const posts: Post[] = [
   {
     slug: "token-limits-context-engineering",
     title: "Token Limits Aren't Your Problem. Context Engineering Is.",
-    date: '2025-12-17',
+    date: '2026-10-14',
     tags: [],
   },
   {
@@ -79,7 +79,7 @@ export const posts: Post[] = [
   {
     slug: "rag-design-pattern",
     title: "RAG Isn't a Technology. It's a Design Pattern. And You're Probably Wasting Time Building It.",
-    date: '2025-11-23',
+    date: '2026-09-09',
     tags: [],
   },
   {
@@ -97,7 +97,7 @@ export const posts: Post[] = [
   {
     slug: "ai-engineering-courses-coding-fundamentals",
     title: "AI Engineering Courses: Old Wine, New Bottles (You May Already Have These Skills)",
-    date: '2025-10-19',
+    date: '2026-08-12',
     tags: [],
   },
   {
