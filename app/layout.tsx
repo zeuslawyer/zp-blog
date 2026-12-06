@@ -7,7 +7,7 @@ import { SiteNav } from './site-nav';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://next-mdx-blog.vercel.app'),
+  metadataBase: new URL('https://zp-blog.vercel.app'),
   alternates: {
     canonical: '/'
   },
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     default: 'Zubin Pratap',
     template: '%s | Zubin Pratap'
   },
-  description: 'My portfolio, blog, and personal website.'
+  description: 'Ex-lawyer, ex-Google engineer. I write about code, AI engineering, and changing careers into tech.'
 };
 
 export default function RootLayout({

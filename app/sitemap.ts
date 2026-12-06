@@ -2,7 +2,7 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { posts as allPosts } from './posts';
 
-const SITE_URL = 'https://next-mdx-blog.vercel.app';
+const SITE_URL = 'https://zp-blog.vercel.app';
 
 async function getPostSlugs(dir: string) {
   const entries = await fs.readdir(dir, {
