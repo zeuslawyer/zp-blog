@@ -64,7 +64,7 @@ Here is a worked case. The event is "speech started". You have 100 audio clips, 
 | B        | 50      | 50 | 0  | 10 | 40 | 50/50 = 100% | 50/60 = 83%  | 90%      |
 ```
 
-For A, FP = 80 - 60 = 20, FN = 0 because all 60 real starts were flagged, and TN = 100 - 80 = 20. For B, FN = 60 - 50 = 10 and TN = 100 - 50 - 10 = 40.
+For A, FP = 80 - 60 = 20 and TN = 100 - 80 = 20. FN = 0 because all 60 real starts were flagged. For B, FN = 60 - 50 = 10 and TN = 100 - 50 - 10 = 40.
 
 Accuracy ranks B above A, yet A caught every speech start and raised 20 false alarms, while B raised none and missed 10 real events.
 
@@ -100,7 +100,7 @@ A voice agent must decide when the user starts and stops talking. This is turn d
 **Event 1: the user began speaking.**
 
 - FP: the system fires on keyboard noise, background speech, microphone bleed (the speaker's sound picked up by the mic), or the agent's own audio. If this event stops playback, every FP is a false interruption.
-- FN: the user starts and the system misses it. Their speech may never reach the part of the agent that answers.
+- FN: the user starts and the system misses it. Their speech may never reach the rest of the pipeline.
 
 **Event 2: the user finished their turn.** This is the endpointing job. A user who stops speaking may not have finished their turn: people pause to think, correct themselves or take a breath.
 
@@ -109,7 +109,7 @@ A voice agent must decide when the user starts and stops talking. This is turn d
 
 Voice activity detection (VAD) decides whether a slice of audio contains speech. Test sets often hold far more silence than speech, so a VAD that always answers "silence" scores high accuracy. Score its speech precision and recall instead.
 
-For timestamp events, settle these four points before you compute any score:
+For events with a time (such as the moment speech started), settle these four points before you compute any score. Each one changes which predictions count as a match, so it changes your TP, FP and FN:
 
 - What counts as a match between a predicted and a labeled timestamp. Use a tolerance window, such as "within some number of milliseconds". Choose the number for your product.
 - Which speaker you score.
@@ -129,7 +129,7 @@ Three contrasting cases show the choice:
 - Start-of-speech event that stops the agent's playback. A false positive silences the agent for no reason. A false negative can lose the user's speech. If false interruptions annoy your users more, precision matters more, and detector B from the table suits that job. If lost speech costs more, favour recall, as detector A does.
 - End-of-turn event. A false positive cuts the user off. A false negative leaves dead air. The product decides which to avoid more, and you tune the threshold to match.
 
-When a model reports 90% accuracy, ask three things. What did it detect? How often did that event occur? Which mistakes does the score hide?
+When a model reports 90% accuracy, ask what it detected, how often that event occurred, and which mistakes the score hides.
 
 ## Further reading
 
