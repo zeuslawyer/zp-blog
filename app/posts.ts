@@ -54,7 +54,7 @@ export const posts: Post[] = [
   {
     slug: "ai-harness-engineering-vs-prompting",
     title: "The 'Engineering' in AI Engineering",
-    date: '2026-11-11',
+    date: '2026-02-27',
     tags: [],
   },
   {
