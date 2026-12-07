@@ -2,6 +2,7 @@ import React, { ComponentPropsWithoutRef } from 'react';
 import Link from 'next/link';
 import { highlight } from 'sugar-high';
 import { PostDate } from './app/post-date';
+import { Carousel } from './app/carousel';
 
 type HeadingProps = ComponentPropsWithoutRef<'h1'>;
 type ParagraphProps = ComponentPropsWithoutRef<'p'>;
@@ -135,6 +136,7 @@ const components = {
       {...props}
     />
   ),
+  Carousel,
 };
 
 declare global {
