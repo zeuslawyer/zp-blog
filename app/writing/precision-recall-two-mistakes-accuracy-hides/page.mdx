@@ -6,7 +6,7 @@ export const metadata = {
 
 # Precision and recall: the two mistakes accuracy hides
 
-Imagine a test with 100 questions. Each one shows a picture and asks: is this a dog? Yes or no. Only 10 of the pictures are dogs. So you can answer "no" every time, without looking, and still score 90 out of 100.
+Imagine a test with 100 questions. Each one shows a picture and asks: is this a dog? Yes or no. But 90 out of 100 pictures are *not* dogs. So you can guess "no" every time, without even looking at the pics, and still score 90 out of 100.
 
 Bizarre. But factual. Because "getting it wrong" can come in very different flavours. Did the model include junk (noise) in its response? Or did its response contain entirely *relevant* information - but not the entire information? ...Precision and recall exist to expose that. Each one counts a different mistake, and you pick the one that matches the job.
 
