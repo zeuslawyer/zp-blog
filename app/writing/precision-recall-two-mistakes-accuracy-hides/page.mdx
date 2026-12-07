@@ -6,7 +6,9 @@ export const metadata = {
 
 # Precision and recall: the two mistakes accuracy hides
 
-A detector that never detects anything can *still* score 90% accuracy. Bizarre. But factual. Because "getting it wrong" can come in very different flavours. Did the model include junk (noise) in its response? Or did its response contain entirely *relevant* information - but not the entire information? ...Precision and recall exist to expose that. Each one counts a different mistake, and you pick the one that matches the job.
+Imagine a test with 100 questions. Each one shows a picture and asks: is this a dog? Yes or no. Only 10 of the pictures are dogs. So you can answer "no" every time, without looking, and still score 90 out of 100.
+
+Bizarre. But factual. Because "getting it wrong" can come in very different flavours. Did the model include junk (noise) in its response? Or did its response contain entirely *relevant* information - but not the entire information? ...Precision and recall exist to expose that. Each one counts a different mistake, and you pick the one that matches the job.
 
 I had to evaluate two things in a voice agent (an AI app you talk to by voice) with these two numbers. One was semantic endpointing, which decides when the user has finished their turn so the agent can reply. The other was knowledge-base retrieval, called RAG (retrieval-augmented generation), where the agent pulls chunks of text from its knowledge base to answer a question. The rest of this post is the mental model I use to read those numbers.
 
