@@ -102,11 +102,10 @@ pre code {
   background-color: transparent;
   padding: 0;
   border: none;
-  font-size: 14px;
   line-height: 1.5;
 }
 
-pre code span {
+code span {
   font-weight: 500;
 }
 
@@ -115,20 +114,11 @@ pre code > span .sh__token--identifier {
 }
 
 code:not(pre code) span {
-  font-weight: 500;
   color: var(--fg) !important;
 }
 
 hr {
   color: var(--hairline);
-}
-
-/* Remove Safari input shadow on mobile */
-input[type='text'],
-input[type='email'] {
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
 }
 
 table {

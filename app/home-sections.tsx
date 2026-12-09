@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { listPublishedPosts } from './posts';
 import {
   contentSections,
-  buildSectionId,
+  buildAnchorId,
   pickSectionHighlights
 } from './content-sections';
 import { ItemList, listLinkClass } from './content-list';
@@ -58,7 +58,7 @@ export function ContentHighlights() {
               {section.title}
             </h3>
             <Link
-              href={`/content#${buildSectionId(section.title)}`}
+              href={`/content#${buildAnchorId(section.title)}`}
               className={moreLinkClass}
             >
               See all →

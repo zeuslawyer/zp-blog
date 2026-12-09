@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import type { IconType } from 'react-icons';
 import { FaYoutube, FaSpotify, FaApple } from 'react-icons/fa6';
-import { listLinkClass } from '../content-list';
+import { ExternalLink, listLinkClass } from '../content-list';
 
 export const metadata: Metadata = {
   title: 'Podcasts',
@@ -133,15 +133,13 @@ export default function PodcastPage() {
           <ul className="flex flex-wrap gap-3">
             {podcastLinks.map(({ name, url, Icon }) => (
               <li key={url}>
-                <a
+                <ExternalLink
                   href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full border border-hairline px-4 py-1.5 text-sm text-fg hover:text-link hover:border-link transition-colors"
                 >
                   <Icon aria-hidden="true" />
                   {name}
-                </a>
+                </ExternalLink>
               </li>
             ))}
           </ul>
@@ -156,7 +154,9 @@ export default function PodcastPage() {
                 <p>{item.title}</p>
                 <p className="flex gap-4 text-sm">
                   {item.links.map((link) => (
-                    <ExternalLink key={link.url} link={link} />
+                    <ExternalLink key={link.url} href={link.url} className={listLinkClass}>
+                      {link.name}
+                    </ExternalLink>
                   ))}
                 </p>
               </li>
@@ -165,22 +165,5 @@ export default function PodcastPage() {
         </div>
       </div>
     </section>
-  );
-}
-
-/**
- * A link that opens in a new tab, styled like the other list links on the site.
- * link: the visible text (name) and the destination (url).
- */
-function ExternalLink({ link }: { link: LinkItem }) {
-  return (
-    <a
-      href={link.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={listLinkClass}
-    >
-      {link.name}
-    </a>
   );
 }

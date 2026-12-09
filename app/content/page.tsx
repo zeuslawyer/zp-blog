@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import {
   contentSections,
-  buildSectionId,
+  buildAnchorId,
+  listAllItems,
   pickFeaturedItems,
   removeFeaturedItems,
   type ContentSection
 } from '../content-sections';
-import { ItemList } from '../content-list';
+import { ExternalLink, ItemList } from '../content-list';
 
 export const metadata: Metadata = {
   title: 'Developer Content',
@@ -27,20 +28,18 @@ export default function ContentPage() {
         {contentSections.map((section) => (
           <div key={section.title} className="space-y-6">
             <h2
-              id={buildSectionId(section.title)}
+              id={buildAnchorId(section.title)}
               className="text-xl font-semibold tracking-tight scroll-mt-8"
             >
               {section.title}
             </h2>
             {section.playlist && (
-              <a
+              <ExternalLink
                 href={section.playlist.url}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="inline-block mb-2 text-sm text-link hover:underline underline-offset-4"
               >
                 Full &quot;{section.playlist.title}&quot; playlist →
-              </a>
+              </ExternalLink>
             )}
             {section.featured ? (
               <>
@@ -64,9 +63,7 @@ export default function ContentPage() {
 function SectionItems({ section }: { section: ContentSection }) {
   return (
     <>
-      {section.items && section.items.length > 0 && (
-        <ItemList items={section.items} />
-      )}
+      {section.items && <ItemList items={section.items} />}
       {section.subsections
         ?.filter((sub) => sub.items.length > 0)
         .map((sub) => (
@@ -92,10 +89,7 @@ function MoreItems({ section }: { section: ContentSection }) {
       items: removeFeaturedItems(sub.items, section)
     }))
   };
-  const restCount =
-    (rest.items?.length ?? 0) +
-    (rest.subsections?.reduce((n, sub) => n + sub.items.length, 0) ?? 0);
-  if (restCount === 0) return null;
+  if (listAllItems(rest).length === 0) return null;
 
   return (
     <details className="space-y-6">

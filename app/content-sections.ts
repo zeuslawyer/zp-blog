@@ -12,7 +12,7 @@ export type ContentItem = {
   note?: string;
 };
 
-export type ContentSubsection = {
+type ContentSubsection = {
   title: string;
   items: ContentItem[];
 };
@@ -34,17 +34,21 @@ function buildVideoItem(title: string, youtubeId: string): ContentItem {
 }
 
 /**
- * Turn a section title into the anchor id used on /content, e.g. "Web3" -> "web3",
- * so other pages can link to /content#<id>.
+ * Turn a heading's text into its anchor id, e.g. "Step 1: Setup" -> "step-1-setup".
+ * Used by /content section headings and by post headings (mdx-components.tsx), so a
+ * link like /content#web3 or #step-1 inside a post keeps working.
  */
-export function buildSectionId(title: string): string {
-  return title
+export function buildAnchorId(text: string): string {
+  return text
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/ /g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
 }
 
-function listAllItems(section: ContentSection): ContentItem[] {
+/** Every item in a section: its own items, then each subsection's. */
+export function listAllItems(section: ContentSection): ContentItem[] {
   return [
     ...(section.items ?? []),
     ...(section.subsections?.flatMap((sub) => sub.items) ?? [])
@@ -70,7 +74,7 @@ export function removeFeaturedItems(
   items: ContentItem[],
   section: ContentSection
 ): ContentItem[] {
-  return items.filter((i) => !section.featured?.includes(i.youtubeId ?? ''));
+  return items.filter((i) => !(i.youtubeId && section.featured?.includes(i.youtubeId)));
 }
 
 /**

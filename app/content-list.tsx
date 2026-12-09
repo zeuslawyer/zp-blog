@@ -1,15 +1,30 @@
 import type { ContentItem } from './content-sections';
 
-const cardLinkClass = 'text-fg hover:text-link transition-colors';
-
 // Faint underline so list titles read as links on touch screens (no hover there).
 export const listLinkClass =
   'text-fg underline decoration-muted/50 underline-offset-4 hover:text-link hover:decoration-link transition-colors';
 
 /**
+ * A link to another site. It opens in a new tab so the reader keeps their place here.
+ * rel="noopener noreferrer" stops the new page from controlling this tab through window.opener.
+ */
+export function ExternalLink({
+  href,
+  className,
+  children,
+  ...props
+}: React.ComponentPropsWithoutRef<'a'>) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={className} {...props}>
+      {children}
+    </a>
+  );
+}
+
+/**
  * Show talks and resources from content-sections.ts. Used on /content and the landing page.
  * items: the entries to show. Items with a youtubeId become a grid of thumbnail cards;
- * the rest become a plain link list. All links open in a new tab.
+ * the rest become a plain link list.
  */
 export function ItemList({ items }: { items: ContentItem[] }) {
   const videos = items.filter((item) => item.youtubeId);
@@ -24,24 +39,15 @@ export function ItemList({ items }: { items: ContentItem[] }) {
           ))}
         </div>
       )}
+
       {links.length > 0 && (
         <ul className="space-y-2">
           {links.map((item) => (
             <li key={item.url}>
-              <a
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={listLinkClass}
-              >
+              <ExternalLink href={item.url} className={listLinkClass}>
                 {item.title}
-              </a>
-              {item.note && (
-                <span className="text-sm text-muted">
-                  {' '}
-                  ({item.note})
-                </span>
-              )}
+              </ExternalLink>
+              {item.note && <span className="text-sm text-muted"> ({item.note})</span>}
             </li>
           ))}
         </ul>
@@ -50,16 +56,11 @@ export function ItemList({ items }: { items: ContentItem[] }) {
   );
 }
 
-/** One video: a 16:9 YouTube thumbnail with its title below; opens YouTube in a new tab. */
+/** One video: a 16:9 YouTube thumbnail with its title below. */
 function VideoCard({ item }: { item: ContentItem }) {
   return (
     <div>
-      <a
-        href={item.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`group block ${cardLinkClass}`}
-      >
+      <ExternalLink href={item.url} className="group block text-fg hover:text-link transition-colors">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg`}
@@ -68,20 +69,16 @@ function VideoCard({ item }: { item: ContentItem }) {
           className="w-full aspect-video object-cover rounded-xl bg-surface group-hover:opacity-80 transition-opacity"
         />
         <span className="block mt-2 text-sm font-medium">{item.title}</span>
-      </a>
+      </ExternalLink>
+
       {(item.note || item.eventUrl) && (
         <div className="text-sm text-muted">
           {item.note}
           {item.note && item.eventUrl && ' · '}
           {item.eventUrl && (
-            <a
-              href={item.eventUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-link transition-colors"
-            >
+            <ExternalLink href={item.eventUrl} className="hover:text-link transition-colors">
               event page
-            </a>
+            </ExternalLink>
           )}
         </div>
       )}

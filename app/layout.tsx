@@ -6,6 +6,7 @@ import { ThemeProvider } from 'next-themes';
 import { FaXTwitter, FaYoutube, FaLinkedinIn, FaGithub } from 'react-icons/fa6';
 import { SiteNav } from './site-nav';
 import { ThemeToggle } from './theme-toggle';
+import { ExternalLink } from './content-list';
 import { SITE_NAME, SITE_URL, X_HANDLE } from './site';
 
 // Inter is a fallback after the Apple system fonts; see --font-sans in globals.css.
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`
   },
   description: 'Ex-lawyer, ex-Google engineer. I write about code, AI engineering, and changing careers into tech.',
-  // Defaults for pages that are not posts. Posts set their own (see addShareTagsToPostMetadata).
+  // Defaults for pages that are not posts. Posts set their own (see buildPostMetadata in site.ts).
   openGraph: { type: 'website', siteName: SITE_NAME, locale: 'en_US' },
   twitter: { card: 'summary', creator: X_HANDLE }
 };
@@ -52,38 +53,34 @@ export default function RootLayout({
 
 function Header() {
   return (
-    <header className="max-w-[60ch] mx-auto w-full flex items-center justify-end pt-8 md:pt-0 mb-8 tracking-tight">
-      <div className="flex items-center gap-4">
-        <SiteNav />
-        <ThemeToggle />
-      </div>
+    <header className="max-w-[60ch] mx-auto w-full flex items-center justify-end gap-4 pt-8 md:pt-0 mb-8 tracking-tight">
+      <SiteNav />
+      <ThemeToggle />
     </header>
   );
 }
 
-function Footer() {
-  const links = [
-    { name: 'X', url: 'https://x.com/zubinpratap', Icon: FaXTwitter },
-    { name: 'YouTube', url: 'https://www.youtube.com/@zubinpratap', Icon: FaYoutube },
-    { name: 'LinkedIn', url: 'https://www.linkedin.com/in/zubinpratap', Icon: FaLinkedinIn },
-    { name: 'GitHub', url: 'https://github.com/zeuslawyer', Icon: FaGithub }
-  ];
+const socialLinks = [
+  { name: 'X', url: 'https://x.com/zubinpratap', Icon: FaXTwitter },
+  { name: 'YouTube', url: 'https://www.youtube.com/@zubinpratap', Icon: FaYoutube },
+  { name: 'LinkedIn', url: 'https://www.linkedin.com/in/zubinpratap', Icon: FaLinkedinIn },
+  { name: 'GitHub', url: 'https://github.com/zeuslawyer', Icon: FaGithub },
+];
 
+function Footer() {
   return (
     <footer className="max-w-[60ch] mx-auto w-full mt-16 pt-8 border-t border-hairline text-center space-y-2">
       <SiteNav />
       <div className="flex justify-center space-x-5">
-        {links.map(({ name, url, Icon }) => (
-          <a
+        {socialLinks.map(({ name, url, Icon }) => (
+          <ExternalLink
             key={name}
             href={url}
-            target="_blank"
-            rel="noopener noreferrer"
             aria-label={name}
             className="text-muted hover:text-link transition-colors duration-200"
           >
             <Icon size={20} aria-hidden="true" />
-          </a>
+          </ExternalLink>
         ))}
       </div>
     </footer>

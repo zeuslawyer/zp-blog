@@ -30,17 +30,17 @@ export function PostListView({ posts, tag, page }: { posts: Post[]; tag: Tag | n
   const current = Math.min(Math.max(1, page), pageCount);
   const shown = filtered.slice((current - 1) * POSTS_PER_PAGE, current * POSTS_PER_PAGE);
 
-  const filterLinkClass = (active: boolean) =>
+  const buildFilterLinkClass = (active: boolean) =>
     `capitalize ${active ? 'text-link underline underline-offset-4' : 'text-muted hover:text-link'}`;
 
   return (
     <>
       <nav aria-label="Filter by tag" className="flex gap-4 text-sm mb-8">
-        <Link href={buildWritingHref(null, 1)} className={filterLinkClass(tag === null)}>
+        <Link href={buildWritingHref(null, 1)} className={buildFilterLinkClass(tag === null)}>
           all
         </Link>
         {tagsInUse.map((t) => (
-          <Link key={t} href={buildWritingHref(t, 1)} className={filterLinkClass(tag === t)}>
+          <Link key={t} href={buildWritingHref(t, 1)} className={buildFilterLinkClass(tag === t)}>
             {t}
           </Link>
         ))}
@@ -65,13 +65,17 @@ export function PostListView({ posts, tag, page }: { posts: Post[]; tag: Tag | n
             <Link href={buildWritingHref(tag, current - 1)} className="text-link hover:underline">
               ← Newer
             </Link>
-          ) : <span />}
+          ) : (
+            <span />
+          )}
           <span className="text-muted tabular-nums">Page {current} of {pageCount}</span>
           {current < pageCount ? (
             <Link href={buildWritingHref(tag, current + 1)} className="text-link hover:underline">
               Older →
             </Link>
-          ) : <span />}
+          ) : (
+            <span />
+          )}
         </nav>
       )}
     </>
@@ -84,5 +88,6 @@ export function PostList({ posts }: { posts: Post[] }) {
   const tagParam = params.get('tag');
   const tag = posts.some((p) => p.tags.includes(tagParam as Tag)) ? (tagParam as Tag) : null;
   const page = Number(params.get('page')) || 1;
+
   return <PostListView posts={posts} tag={tag} page={page} />;
 }
