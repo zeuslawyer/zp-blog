@@ -1,5 +1,6 @@
-// One or more per post. Planned: filter the post list by tag.
-export type Tag = 'technical' | 'career' | 'philosophical';
+// One or more per post. This order is the order of the tag filter buttons on /writing.
+export const TAGS = ['technical', 'career', 'philosophical'] as const;
+export type Tag = (typeof TAGS)[number];
 
 export type Post = {
   slug: string;

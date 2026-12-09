@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import type { Post, Tag } from '../posts';
+import { TAGS, type Post, type Tag } from '../posts';
 import { listLinkClass } from '../content-list';
 
 const POSTS_PER_PAGE = 15;
@@ -24,7 +24,7 @@ function buildWritingHref(tag: Tag | null, page: number) {
  * Only tags that at least one post has get a button.
  */
 export function PostListView({ posts, tag, page }: { posts: Post[]; tag: Tag | null; page: number }) {
-  const tagsInUse = [...new Set(posts.flatMap((p) => p.tags))].sort();
+  const tagsInUse = TAGS.filter((t) => posts.some((p) => p.tags.includes(t)));
   const filtered = tag ? posts.filter((p) => p.tags.includes(tag)) : posts;
   const pageCount = Math.max(1, Math.ceil(filtered.length / POSTS_PER_PAGE));
   const current = Math.min(Math.max(1, page), pageCount);
