@@ -4,6 +4,13 @@ import { highlight } from 'sugar-high';
 import { PostDate } from './app/post-date';
 import { Carousel } from './app/carousel';
 
+// mdxRs puts "\n" text between table rows and cells. React forbids text
+// directly inside <table>/<thead>/<tbody>/<tr> and reports a hydration error.
+const dropWhitespaceText = (children: React.ReactNode) =>
+  React.Children.toArray(children).filter(
+    (child) => typeof child !== 'string' || child.trim() !== ''
+  );
+
 type HeadingProps = ComponentPropsWithoutRef<'h1'>;
 type ParagraphProps = ComponentPropsWithoutRef<'p'>;
 type ListProps = ComponentPropsWithoutRef<'ul'>;
@@ -110,6 +117,18 @@ const components = {
     const codeHTML = highlight(children as string);
     return <code dangerouslySetInnerHTML={{ __html: codeHTML }} {...props} />;
   },
+  table: ({ children, ...props }: ComponentPropsWithoutRef<'table'>) => (
+    <table {...props}>{dropWhitespaceText(children)}</table>
+  ),
+  thead: ({ children, ...props }: ComponentPropsWithoutRef<'thead'>) => (
+    <thead {...props}>{dropWhitespaceText(children)}</thead>
+  ),
+  tbody: ({ children, ...props }: ComponentPropsWithoutRef<'tbody'>) => (
+    <tbody {...props}>{dropWhitespaceText(children)}</tbody>
+  ),
+  tr: ({ children, ...props }: ComponentPropsWithoutRef<'tr'>) => (
+    <tr {...props}>{dropWhitespaceText(children)}</tr>
+  ),
   Table: ({ data }: { data: { headers: string[]; rows: string[][] } }) => (
     <table>
       <thead>

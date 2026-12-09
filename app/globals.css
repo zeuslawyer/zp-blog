@@ -69,6 +69,11 @@
   }
 }
 
+/* A lead-in line ("Two gotchas I learned:") sits close to its list. */
+main > p:has(+ ul, + ol) {
+  margin-bottom: 0.75rem;
+}
+
 pre {
   background-color: #1d1d1f;
   border: 1px solid var(--hairline);

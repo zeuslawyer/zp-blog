@@ -1,0 +1,143 @@
+export const metadata = {
+  title: "How Webhook Payloads are Verified: Webhooks and HMAC explained",
+  description: "How Clerk (through Svix) and Stripe prove that a webhook payload came from them, and why browsers cannot do this.",
+  alternates: { canonical: "/writing/hmac-webhook-signing" },
+};
+
+# How Webhook Payloads are Verified: Webhooks and HMAC explained
+
+*How Clerk (through Svix) and Stripe prove that a webhook payload came from them, and why the same approach won't work in a browser.*
+
+I've been experimenting with running a monoserver on my spare machine or on a small hosted backend that can receive the various webhooks from various services that I want to receive events from.
+
+A webhook is an HTTP POST request that another company's server sends to yours when something happens (the event). For example, [Clerk](https://clerk.com) sends one when a user signs up. Stripe sends one when a payment succeeds, or fails.
+
+The idea is that my always-on backend receives it at a public URL like `https://api.example.com/webhooks/clerk` that I register with the sending service.
+
+But, a public URL means anyone can send a POST request to it. Heck someone (I'm looking at you, Claude, Grok, etc) could write a looping `curl` request to keep smashing my service just because "why not".
+
+This can be abused in IRL situations too – someone could send a fake "payment succeeded" event and get a product for free - if an e-commerce backend takes actions on the basis of these webhook POST requests, for example.
+
+So the backend needs a way to tell a real webhook from a fake one.
+
+I had done this many years ago in a previous role, but after 5 years I'd forgotten a lot of those principles. Recently, with the spate of apps I've been agentic-coding, I had to refresh myself on this issue while adding Clerk sign-in to a movie-maker app I'd made for a family member who uses AI to write songs. I'd built them an app that force-aligns their lyrics to the audio and then creates a video file with the lyrics showing as large-ish closed-caption style lines on the screen. See [this Nvidia research blog](https://research.nvidia.com/labs/conv-ai/blogs/2023/2023-08-forced-alignment/) for a good overview on forced alignment in ASR use cases.
+
+## Validating Webhook Requests: a shared secret and an HMAC
+
+The pattern has four parts.
+
+- **A shared secret.** The sending service makes a random secret and shows it to you once, in its dashboard. You store it on your backend. Now *only* two parties know it: the sender and you.
+
+- **An HMAC of the body plus a timestamp.** For each webhook, the sender computes an [HMAC](https://en.wikipedia.org/wiki/HMAC) (Hash-based Message Authentication Code). HMAC (RFC 2104) is a [hash](https://en.wikipedia.org/wiki/Cryptographic_hash_function) of a message mixed with a secret key. The message for webhook HMACs is the request body plus the time of sending.
+
+  Only someone with the secret key can compute an identical hash with that given data.
+
+- **The hash goes in a header.** The sender puts the hashed HMAC message and the timestamp in request headers and sends the request.
+
+- **The receiver computes the same HMAC and compares.** Your backend takes the body and the timestamp it received, and uses its copy of the secret key to hash the body and the timestamp. It then compares its hash with the one in the request headers. If they match the receiver then knows that:
+  - the request came from someone who knows the secret, and
+  - nobody changed the message body on the way - the message sent is identical to what was received.
+
+![Two boxes: the sender (Clerk via Svix, or Stripe) and your backend (FastAPI). Both hold the shared secret, which you copy once into your backend. The sender makes an HMAC: a hash of the body and timestamp, mixed with the secret. It POSTs the JSON body with the HMAC and timestamp in headers. Your backend hashes the body and timestamp with its copy of the secret, checks it matches the HMAC in the header, and checks the timestamp is under 5 minutes old. Yes to both: 200 OK, handle the event. No: 400, ignore it.](/images/hmac-webhook-signing/webhook-hmac-flow.svg)
+
+## Understanding the HMAC's pieces
+
+Each piece is designed to protect against one type of attack.
+
+- **The secret** blocks forgery. The secret is used to apply a cryptographic signature to the message. Without that secret, an attacker cannot make a signature that matches the signature made by the authentic sender.
+- **The body inside the HMAC** is "tamper proof". If anyone changes just one single character of the body, the HMAC changes (because that's how hashing works) and the hashes are no longer identical.
+- **The timestamp inside the HMAC** blocks replay. An attacker who captures one real webhook could send it again later. The attacker cannot change the timestamp, because it is part of the signed message. Therefore a receiver rejects a timestamp that is too old, which prevents "replaying" the same payload.
+- **A constant-time comparison** blocks a timing attack. A normal string comparison stops at the first character that differs, so an attacker can time it and guess the signature one character at a time. Python's `hmac.compare_digest()` takes the same time whatever the input.
+
+Two gotchas I learned:
+
+- **Use the raw body (bytes).** Compute the HMAC hash over the exact bytes that arrived. If your framework parses the JSON and you turn it back into a string, the spaces or key order can change, which counts as a change of the message body and the HMAC will produce a different hash.
+
+  In FastAPI I had to read `await request.body()` before parsing anything.
+
+- **Keep your server's clock correct.** The timestamp check compares the sender's clock with yours. A server's clock can drift. Most servers sync their clocks over the internet, but a spare home machine or a VM restored from a snapshot can be minutes off. Once it is more than 5 minutes off, every real webhook looks "too old" and gets rejected.
+
+## Clerk's webhooks, through Svix
+
+Clerk does not send webhooks itself. It uses Svix, a company that sends webhooks for other services. Svix signs each request and adds three headers:
+
+- `svix-id`: a unique ID for the message. A retry of the same message has the same ID, so you can use it to skip events you already handled - which effectively is an idempotency key for your server.
+- `svix-timestamp`: the time of sending, in seconds since 1970 (a Unix timestamp).
+- `svix-signature`: one or more signatures, separated by spaces. Each one looks like `v1,<base64>`. The `v1` is the version of the scheme.
+
+The signed message puts these three pieces - the ID, the timestamp and the body - together, joined with full stops:
+
+```text
+msg_loFOjxBNrRLzqYUf.1731705121.{"event_type":"ping","data":{"success":true}}
+```
+
+The signing secret key starts with `whsec_`. The part after the prefix is the key, in base64. The HMAC uses SHA-256, and the result is base64 too.
+
+Thankfully, we do not need to write this by hand.
+
+Clerk's JavaScript backend SDK has `verifyWebhook()`, and the `svix` library for Python has `Webhook(secret).verify(body, headers)`. But the manual version is short, and it shows that nothing in it is magic:
+
+```python
+import base64, hashlib, hmac, time
+
+def verify_svix_webhook(body: bytes, headers: dict, secret: str) -> bool:
+    msg_id = headers["svix-id"]
+    timestamp = headers["svix-timestamp"]
+    if abs(time.time() - int(timestamp)) > 5 * 60: # 5m is heaps
+        return False  # too old or too far in the future: possible replay
+    key = base64.b64decode(secret.removeprefix("whsec_"))
+    signed_content = f"{msg_id}.{timestamp}.".encode() + body
+    expected = base64.b64encode(
+        hmac.new(key, signed_content, hashlib.sha256).digest()
+    ).decode()
+
+    for entry in headers["svix-signature"].split(" "):
+        version, _, signature = entry.partition(",")
+        if version == "v1" and hmac.compare_digest(signature, expected):
+            return True
+    return False
+```
+
+This function passes the example in Svix's docs. It accepts the example body, and it rejects the same body with `true` changed to `false`, because the `svix-signature` header was made from the original body, and the hash of the changed body no longer matches it.
+
+The 5-minute window matches the default in the Standard Webhooks library that the `svix` Python library uses.
+
+## Stripe does the same thing
+
+Stripe signs its webhooks with the same idea and a different layout. It sends one header, `Stripe-Signature`:
+
+```text
+Stripe-Signature: t=1798765432,v1=<64 hex characters>
+```
+
+- `t` is the timestamp.
+- `v1` is the HMAC-SHA256 signature, in hexadecimal.
+- The signed message is the timestamp, a full stop, and the raw body.
+- Stripe's libraries allow 5 minutes between the timestamp and your clock, by default.
+- When you rotate (replace) a signing secret, Stripe can sign with the old and new secrets for a while. Then the header has two `v1` entries. Accept the request if either one matches.
+
+Side by side:
+
+|                | Clerk (Svix)                               | Stripe                                 |
+|----------------|--------------------------------------------|----------------------------------------|
+| Headers        | svix-id, svix-timestamp, svix-signature    | Stripe-Signature (t=..., v1=...)       |
+| Signed message | id.timestamp.body                          | timestamp.body                         |
+| Algorithm      | HMAC-SHA256, base64                        | HMAC-SHA256, hex                       |
+| Secret format  | `whsec_<base64 key>`                       | whsec_...                              |
+| Default window | 5 minutes                                  | 5 minutes                              |
+
+## Why this works between servers but not in a browser
+
+The pattern needs both sides to keep the secret - the sender and the receiver's servers need to securely store the secret key.
+
+A browser cannot keep a secret. If you put a signing secret in your React code, anyone can open the developer tools, read it, and sign any request they like. If anyone can sign the messages then none of the attacks discussed earlier are protected against.
+
+So the browser gets a different design. The user signs in first (with Clerk, for example). Then the auth service sends the user's browser a signed token that authenticates that user only. In Clerk's case that is the session token, which is a [JWT](https://en.wikipedia.org/wiki/JSON_Web_Token) that has a lifetime of 60 seconds. The token has signed information too, but the browser stores the token, not the secret that made it. The secret stays secure on the auth service provider's servers.
+
+A JWT differs from a webhook signature in three ways:
+
+- **It is per-user.** The token names one user (in its `sub` field). A leaked webhook secret lets any possessor of that secret "forge" any webhook event. A stolen JWT acts as one user only, so is more "contained".
+- **It is short-lived.** It expires after 60 seconds - it stops working very soon.
+- **It uses two keys, not one.** An HMAC on a webhook message uses the same secret on the sending and the receiving side ([symmetric-key cryptography](https://en.wikipedia.org/wiki/Symmetric-key_algorithm)), so anyone who can validate the webhook's payload can also sign and send that same payload. Clerk signs its JWTs with its own private key and publishes a public key ([public-key cryptography](https://en.wikipedia.org/wiki/Public-key_cryptography)). Your backend can verify the JWT but cannot make one.
+
+Signed download links use the same split. The backend keeps the bucket's secret key and signs a link with an HMAC. The browser gets only the signed link: one file, for a few minutes. The secret never leaves the backend.
