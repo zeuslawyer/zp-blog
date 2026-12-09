@@ -17,7 +17,10 @@ export function Carousel({ slides, alt }: { slides: StaticImageData[]; alt: stri
 
   return (
     <figure className="my-8">
-      <div ref={track} className="flex overflow-x-auto snap-x snap-mandatory rounded-xl border border-hairline">
+      <div
+        ref={track}
+        className="flex overflow-x-auto snap-x snap-mandatory rounded-xl border border-hairline"
+      >
         {slides.map((slide, i) => (
           <Image
             key={slide.src}
@@ -32,8 +35,22 @@ export function Carousel({ slides, alt }: { slides: StaticImageData[]; alt: stri
       <figcaption className="mt-2 flex items-center justify-between text-sm text-muted">
         <span>{slides.length} slides. Swipe or use the arrows.</span>
         <span className="flex gap-4">
-          <button type="button" onClick={() => scrollBySlide(-1)} aria-label="Previous slide" className="hover:text-link">←</button>
-          <button type="button" onClick={() => scrollBySlide(1)} aria-label="Next slide" className="hover:text-link">→</button>
+          <button
+            type="button"
+            onClick={() => scrollBySlide(-1)}
+            aria-label="Previous slide"
+            className="hover:text-link"
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollBySlide(1)}
+            aria-label="Next slide"
+            className="hover:text-link"
+          >
+            →
+          </button>
         </span>
       </figcaption>
     </figure>

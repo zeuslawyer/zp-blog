@@ -26,6 +26,8 @@ On first `pnpm install` you may see a notice that build scripts for `sharp` / `@
 ```bash
 pnpm build        # production build
 pnpm start        # serve the production build (run pnpm build first)
+pnpm format       # format code files with Biome (posts and other Markdown are excluded)
+pnpm lint         # Biome lint + format check
 ```
 
 ## Writing a post

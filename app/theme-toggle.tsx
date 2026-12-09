@@ -27,7 +27,16 @@ export function ThemeToggle() {
       title={label}
       className="block size-5 text-muted hover:text-fg transition-colors duration-200 cursor-pointer"
     >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-5">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="size-5"
+      >
         {isDark ? (
           <>
             <circle cx="12" cy="12" r="4" />

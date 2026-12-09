@@ -1,4 +1,4 @@
-import React, { ComponentPropsWithoutRef as Props } from 'react';
+import React, { type ComponentPropsWithoutRef as Props } from 'react';
 import Link from 'next/link';
 import { highlight } from 'sugar-high';
 import { PostDateAndArticleData } from './app/post-header';
@@ -10,7 +10,7 @@ import { buildAnchorId } from './app/content-sections';
 // directly inside <table>/<thead>/<tbody>/<tr> and reports a hydration error.
 const dropWhitespaceText = (children: React.ReactNode) =>
   React.Children.toArray(children).filter(
-    (child) => typeof child !== 'string' || child.trim() !== ''
+    (child) => typeof child !== 'string' || child.trim() !== '',
   );
 
 // mdxRs runs no rehype plugins, so headings get no ids. We build them here so
@@ -61,22 +61,41 @@ const components = {
     const href = rawHref?.replaceAll('&amp;', '&');
 
     if (href?.startsWith('/')) {
-      return <Link href={href} className={linkClass} {...props}>{children}</Link>;
+      return (
+        <Link href={href} className={linkClass} {...props}>
+          {children}
+        </Link>
+      );
     }
     if (href?.startsWith('#')) {
-      return <a href={href} className={linkClass} {...props}>{children}</a>;
+      return (
+        <a href={href} className={linkClass} {...props}>
+          {children}
+        </a>
+      );
     }
-    return <ExternalLink href={href} className={linkClass} {...props}>{children}</ExternalLink>;
+    return (
+      <ExternalLink href={href} className={linkClass} {...props}>
+        {children}
+      </ExternalLink>
+    );
   },
 
   code: ({ children, ...props }: Props<'code'>) => {
     const codeHTML = highlight(children as string);
+    // biome-ignore lint/security/noDangerouslySetInnerHtml: sugar-high returns escaped HTML built from our own post text.
     return <code dangerouslySetInnerHTML={{ __html: codeHTML }} {...props} />;
   },
 
-  table: ({ children, ...props }: Props<'table'>) => <table {...props}>{dropWhitespaceText(children)}</table>,
-  thead: ({ children, ...props }: Props<'thead'>) => <thead {...props}>{dropWhitespaceText(children)}</thead>,
-  tbody: ({ children, ...props }: Props<'tbody'>) => <tbody {...props}>{dropWhitespaceText(children)}</tbody>,
+  table: ({ children, ...props }: Props<'table'>) => (
+    <table {...props}>{dropWhitespaceText(children)}</table>
+  ),
+  thead: ({ children, ...props }: Props<'thead'>) => (
+    <thead {...props}>{dropWhitespaceText(children)}</thead>
+  ),
+  tbody: ({ children, ...props }: Props<'tbody'>) => (
+    <tbody {...props}>{dropWhitespaceText(children)}</tbody>
+  ),
   tr: ({ children, ...props }: Props<'tr'>) => <tr {...props}>{dropWhitespaceText(children)}</tr>,
 
   blockquote: (props: Props<'blockquote'>) => (

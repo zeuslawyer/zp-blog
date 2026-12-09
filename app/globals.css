@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 /* Dark mode follows a `dark` class on <html> (not the OS setting), so a theme toggle can switch it. */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -40,8 +40,9 @@
   --color-surface: var(--surface);
   --color-hairline: var(--hairline);
   --color-link: var(--link);
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display',
-    var(--font-inter), system-ui, sans-serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter),
+    system-ui, sans-serif;
 }
 
 @layer base {
@@ -91,7 +92,7 @@ pre::-webkit-scrollbar {
 }
 
 code {
-  font-family: 'SF Mono', 'Menlo', 'Monaco', 'Courier New', monospace;
+  font-family: "SF Mono", "Menlo", "Monaco", "Courier New", monospace;
   font-size: 14px;
   padding: 0.2em 0.4em;
   border-radius: 0.3em;
@@ -110,10 +111,12 @@ code span {
 }
 
 pre code > span .sh__token--identifier {
+  /* biome-ignore lint/complexity/noImportantStyles: sugar-high sets token colors in inline styles. */
   color: #f5f5f7 !important;
 }
 
 code:not(pre code) span {
+  /* biome-ignore lint/complexity/noImportantStyles: sugar-high sets token colors in inline styles. */
   color: var(--fg) !important;
 }
 

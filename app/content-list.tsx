@@ -60,8 +60,11 @@ export function ItemList({ items }: { items: ContentItem[] }) {
 function VideoCard({ item }: { item: ContentItem }) {
   return (
     <div>
-      <ExternalLink href={item.url} className="group block text-fg hover:text-link transition-colors">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+      <ExternalLink
+        href={item.url}
+        className="group block text-fg hover:text-link transition-colors"
+      >
+        {/* biome-ignore lint/performance/noImgElement: YouTube thumbnails; next/image would need remote-image config for no gain. */}
         <img
           src={`https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg`}
           alt=""

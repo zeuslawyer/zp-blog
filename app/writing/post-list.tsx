@@ -23,7 +23,15 @@ function buildWritingHref(tag: Tag | null, page: number) {
  * page: 1-based page number; out-of-range values are clamped.
  * Only tags that at least one post has get a button.
  */
-export function PostListView({ posts, tag, page }: { posts: Post[]; tag: Tag | null; page: number }) {
+export function PostListView({
+  posts,
+  tag,
+  page,
+}: {
+  posts: Post[];
+  tag: Tag | null;
+  page: number;
+}) {
   const tagsInUse = TAGS.filter((t) => posts.some((p) => p.tags.includes(t)));
   const filtered = tag ? posts.filter((p) => p.tags.includes(tag)) : posts;
   const pageCount = Math.max(1, Math.ceil(filtered.length / POSTS_PER_PAGE));
@@ -53,7 +61,8 @@ export function PostListView({ posts, tag, page }: { posts: Post[]; tag: Tag | n
               {post.title}
             </Link>
             <div className="text-sm text-muted">
-              {post.date}{post.tags.length > 0 && ` · ${post.tags.join(', ')}`}
+              {post.date}
+              {post.tags.length > 0 && ` · ${post.tags.join(', ')}`}
             </div>
           </div>
         ))}
@@ -68,7 +77,9 @@ export function PostListView({ posts, tag, page }: { posts: Post[]; tag: Tag | n
           ) : (
             <span />
           )}
-          <span className="text-muted tabular-nums">Page {current} of {pageCount}</span>
+          <span className="text-muted tabular-nums">
+            Page {current} of {pageCount}
+          </span>
           {current < pageCount ? (
             <Link href={buildWritingHref(tag, current + 1)} className="text-link hover:underline">
               Older →

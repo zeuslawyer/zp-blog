@@ -16,32 +16,36 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: {
     canonical: '/',
-    types: { 'application/rss+xml': '/rss.xml' }
+    types: { 'application/rss+xml': '/rss.xml' },
   },
   title: {
     default: SITE_NAME,
-    template: `%s | ${SITE_NAME}`
+    template: `%s | ${SITE_NAME}`,
   },
-  description: 'Ex-lawyer, ex-Google engineer. I write about code, AI engineering, and changing careers into tech.',
+  description:
+    'Ex-lawyer, ex-Google engineer. I write about code, AI engineering, and changing careers into tech.',
   // Defaults for pages that are not posts. Posts set their own (see buildPostMetadata in site.ts).
   openGraph: { type: 'website', siteName: SITE_NAME, locale: 'en_US' },
-  twitter: { card: 'summary', creator: X_HANDLE }
+  twitter: { card: 'summary', creator: X_HANDLE },
 };
 
 export default function RootLayout({
-  children
+  children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <body className="antialiased">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem={false}
+          disableTransitionOnChange
+        >
           <div className="min-h-screen flex flex-col justify-between pt-0 md:pt-8 p-8">
             <Header />
-            <main className="flex-1 max-w-[60ch] mx-auto w-full space-y-8">
-              {children}
-            </main>
+            <main className="flex-1 max-w-[60ch] mx-auto w-full space-y-8">{children}</main>
             <Footer />
             <Analytics />
           </div>

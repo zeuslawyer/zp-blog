@@ -1,14 +1,9 @@
 import Link from 'next/link';
 import { listPublishedPosts } from './posts';
-import {
-  contentSections,
-  buildAnchorId,
-  pickSectionHighlights
-} from './content-sections';
+import { contentSections, buildAnchorId, pickSectionHighlights } from './content-sections';
 import { ItemList, listLinkClass } from './content-list';
 
-const moreLinkClass =
-  'text-sm text-link hover:underline underline-offset-4 whitespace-nowrap';
+const moreLinkClass = 'text-sm text-link hover:underline underline-offset-4 whitespace-nowrap';
 
 /** Landing page: the 5 newest published posts with their dates, then a link to /writing. */
 export function LatestPosts() {
@@ -22,10 +17,7 @@ export function LatestPosts() {
             key={post.slug}
             className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
           >
-            <Link
-              href={`/writing/${post.slug}`}
-              className={listLinkClass}
-            >
+            <Link href={`/writing/${post.slug}`} className={listLinkClass}>
               {post.title}
             </Link>
             <time
@@ -54,13 +46,8 @@ export function ContentHighlights() {
       {contentSections.map((section) => (
         <div key={section.title} className="space-y-4">
           <div className="flex items-baseline justify-between gap-4">
-            <h3 className="font-medium text-muted">
-              {section.title}
-            </h3>
-            <Link
-              href={`/content#${buildAnchorId(section.title)}`}
-              className={moreLinkClass}
-            >
+            <h3 className="font-medium text-muted">{section.title}</h3>
+            <Link href={`/content#${buildAnchorId(section.title)}`} className={moreLinkClass}>
               See all →
             </Link>
           </div>

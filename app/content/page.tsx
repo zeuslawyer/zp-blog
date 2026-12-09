@@ -5,7 +5,7 @@ import {
   listAllItems,
   pickFeaturedItems,
   removeFeaturedItems,
-  type ContentSection
+  type ContentSection,
 } from '../content-sections';
 import { ExternalLink, ItemList } from '../content-list';
 
@@ -14,16 +14,14 @@ export const metadata: Metadata = {
   description:
     'Conference talks, voice AI agent tutorials, Web3 videos, and third party publications by Zubin Pratap.',
   alternates: {
-    canonical: '/content'
-  }
+    canonical: '/content',
+  },
 };
 
 export default function ContentPage() {
   return (
     <section>
-      <h1 className="text-2xl font-semibold tracking-tight pt-12 mb-10">
-        Developer Content
-      </h1>
+      <h1 className="text-2xl font-semibold tracking-tight pt-12 mb-10">Developer Content</h1>
       <div className="space-y-12">
         {contentSections.map((section) => (
           <div key={section.title} className="space-y-6">
@@ -86,8 +84,8 @@ function MoreItems({ section }: { section: ContentSection }) {
     items: section.items && removeFeaturedItems(section.items, section),
     subsections: section.subsections?.map((sub) => ({
       title: sub.title,
-      items: removeFeaturedItems(sub.items, section)
-    }))
+      items: removeFeaturedItems(sub.items, section),
+    })),
   };
   if (listAllItems(rest).length === 0) return null;
 

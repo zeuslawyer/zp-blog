@@ -14,7 +14,10 @@ export const X_HANDLE = '@zubinpratap';
  * and Google read when someone shares the post. The page's h1 reads `metadata.title`.
  * Throws if no post has this slug, so a typo fails the build instead of shipping a blank title.
  */
-export function buildPostMetadata(slug: string, description?: string): Metadata & { title: string } {
+export function buildPostMetadata(
+  slug: string,
+  description?: string,
+): Metadata & { title: string } {
   const post = findPostBySlug(slug);
   if (!post) throw new Error(`No post "${slug}" in app/posts.ts`);
 

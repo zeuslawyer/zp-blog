@@ -41,6 +41,7 @@ export function PostDateAndArticleData() {
       <time dateTime={post.date} className="block mt-2 mb-6 text-sm text-muted tabular-nums">
         {dateFormat.format(new Date(post.date))}
       </time>
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD must be raw JSON; "<" is escaped above. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: articleJson }} />
     </>
   );
