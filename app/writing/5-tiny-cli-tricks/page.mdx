@@ -1,15 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  title: 'Five Terminal Commands to Search, Format, Share and Time Your Work',
-  description:
-    'Five short terminal commands: find an old command, find the commit that added a line, pretty-print JSON, share localhost, and time a command. Each one is explained part by part, with a way to check it worked.',
-  alternates: {
-    canonical: '/writing/5-tiny-cli-tricks',
-  },
-});
+export const metadata = buildPostMetadata(
+  '5-tiny-cli-tricks',
+  "Five short terminal commands: find an old command, find the commit that added a line, pretty-print JSON, share localhost, and time a command. Each one is explained part by part, with a way to check it worked."
+);
 
-# Five Terminal Commands to Search, Format, Share and Time Your Work
+# {metadata.title}
 
 Each command below solves one everyday problem in one line. Each section gives the problem, what every part of the command does, and a way to check it worked. They run on macOS and Linux.
 

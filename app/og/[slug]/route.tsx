@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { posts } from '../../posts';
+import { findPostBySlug, posts } from '../../posts';
 import { SITE_NAME } from '../../site';
 
 // One share image per post, built at build time: the post title on a dark card.
@@ -11,7 +11,8 @@ export function generateStaticParams() {
 
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const title = posts.find((p) => p.slug === slug)?.title ?? SITE_NAME;
+  const title = findPostBySlug(slug)?.title ?? SITE_NAME;
+
   return new ImageResponse(
     (
       <div

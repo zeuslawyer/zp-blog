@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "Wow. This is the last week of 2025. Zoom. Whoosh. Year done.",
-  "description": "And here’s an opportunity for those of you looking for coding jobs. While everyone's fighting for the same shrinking pool of Big Tech jobs, the federal government just opened a side door most people will ignore. The US Tech Force program launched last week. They're hiring engineers—salaries $150K...",
-  "alternates": {
-    "canonical": "/writing/government-tech-backdoor-2025"
-  }
-});
+export const metadata = buildPostMetadata(
+  'government-tech-backdoor-2025',
+  "And here’s an opportunity for those of you looking for coding jobs. While everyone's fighting for the same shrinking pool of Big Tech jobs, the federal government just opened a side door most people will ignore. The US Tech Force program launched last week. They're hiring engineers—salaries $150K..."
+);
 
-# Wow. This is the last week of 2025. Zoom. Whoosh. Year done.
+# {metadata.title}
 
 And here’s an opportunity for those of you looking for coding jobs.
 

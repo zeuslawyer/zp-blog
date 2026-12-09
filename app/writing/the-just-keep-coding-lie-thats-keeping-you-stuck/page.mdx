@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "The \"Just Keep Coding\" Lie That's Keeping You Stuck",
-  "description": "\"Just keep coding every day, and eventually it will click.\" This advice sounds perfectly reasonable. After all, practice makes perfect, right? Every coding bootcamp, YouTube guru, and LinkedIn influencer preaches the same gospel: consistency is king, and if you're struggling, you just need to...",
-  "alternates": {
-    "canonical": "/writing/the-just-keep-coding-lie-thats-keeping-you-stuck"
-  }
-});
+export const metadata = buildPostMetadata(
+  'the-just-keep-coding-lie-thats-keeping-you-stuck',
+  "\"Just keep coding every day, and eventually it will click.\" This advice sounds perfectly reasonable. After all, practice makes perfect, right? Every coding bootcamp, YouTube guru, and LinkedIn influencer preaches the same gospel: consistency is king, and if you're struggling, you just need to..."
+);
 
-# The "Just Keep Coding" Lie That's Keeping You Stuck
+# {metadata.title}
 
 ![Street performer sitting cross legged in mid air seemingly without any support](/images/the-just-keep-coding-lie-thats-keeping-you-stuck/c1ee79ca64-4575037-5308-cde6-db46-dc85b8876d8e_1756116625370.jpeg "Is this magic?")
 

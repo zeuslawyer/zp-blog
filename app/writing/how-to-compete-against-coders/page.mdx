@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "How to compete against coder oversupply",
-  "description": "Bootcamps and CS degrees used to be the golden ticket to a tech career. 10 years ago. Remember what you were doing 10 years ago? That’s a long time ago. These days? They're churning out generic coders into an oversaturated market. I’ve seen this happening with every “lucrative” profession from l...",
-  "alternates": {
-    "canonical": "/writing/how-to-compete-against-coders"
-  }
-});
+export const metadata = buildPostMetadata(
+  'how-to-compete-against-coders',
+  "Bootcamps and CS degrees used to be the golden ticket to a tech career. 10 years ago. Remember what you were doing 10 years ago? That’s a long time ago. These days? They're churning out generic coders into an oversaturated market. I’ve seen this happening with every “lucrative” profession from l..."
+);
 
-# How to compete against coder oversupply
+# {metadata.title}
 
 Bootcamps and CS degrees used to be the golden ticket to a tech career. 10 years ago.
 

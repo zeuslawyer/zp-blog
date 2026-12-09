@@ -1,12 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  title: "Exit code 137: find and fix an out-of-memory kill",
-  description: "Exit code 137 (or -9 in Python) with no error usually means an out-of-memory kill. What it means, how to measure peak memory, reproduce the limit in Docker, and fix it.",
-  alternates: { canonical: "/writing/exit-code-137-out-of-memory-kill" },
-});
+export const metadata = buildPostMetadata(
+  'exit-code-137-out-of-memory-kill',
+  "Exit code 137 (or -9 in Python) with no error usually means an out-of-memory kill. What it means, how to measure peak memory, reproduce the limit in Docker, and fix it."
+);
 
-# Exit code 137: find and fix an out-of-memory kill
+# {metadata.title}
 
 Exit code 137 means your program was killed. In a container (a program run in isolation, which can be given its own memory limit), the usual cause is running out of memory.
 

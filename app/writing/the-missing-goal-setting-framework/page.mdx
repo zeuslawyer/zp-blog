@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "The Best Learning To Code Goal-Setting Framework for Time-Poor Professionals (I Used This) [Stage 1/7] (Video)",
-  "description": "Last week, I got an email that made my stomach drop. \"Zubin, I've completed 17 Udemy courses, built more than 100 projects, and I still freeze up when someone asks me to code something from scratch. What's wrong with me?\" 100 projects? I literally had 100 times less when I got into Google. Talk ...",
-  "alternates": {
-    "canonical": "/writing/the-missing-goal-setting-framework"
-  }
-});
+export const metadata = buildPostMetadata(
+  'the-missing-goal-setting-framework',
+  "Last week, I got an email that made my stomach drop. \"Zubin, I've completed 17 Udemy courses, built more than 100 projects, and I still freeze up when someone asks me to code something from scratch. What's wrong with me?\" 100 projects? I literally had 100 times less when I got into Google. Talk ..."
+);
 
-# The Best Learning To Code Goal-Setting Framework for Time-Poor Professionals (I Used This) [Stage 1/7] (Video)
+# {metadata.title}
 
 Last week, I got an email that made my stomach drop.
 

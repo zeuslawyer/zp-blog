@@ -1,15 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  title: 'Starting New Roles: From Anxiety To Action (Video)',
-  description:
-    'I changed jobs again after 25 years of working. The credibility reset still stings every time. Here is the framework I use to turn that anxiety into momentum in about two quarters.',
-  alternates: {
-    canonical: '/writing/starting-new-roles',
-  },
-});
+export const metadata = buildPostMetadata(
+  'starting-new-roles',
+  "I changed jobs again after 25 years of working. The credibility reset still stings every time. Here is the framework I use to turn that anxiety into momentum in about two quarters."
+);
 
-# Starting New Roles: From Anxiety To Action (Video)
+# {metadata.title}
 
 I've changed careers and countries enough times to lose count. Law, startups, four countries, and now my second company in tech. I just moved from Engineering Manager at [Chainlink Labs](https://chain.link/) to head up DevRel at [Cartesia](https://cartesia.ai/).
 

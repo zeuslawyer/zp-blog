@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "Becoming the Engineer Every CTO Fights For",
-  "description": "If you want to become the kind of engineer every company fights to keep, you need to master one skill above all others: the ability to rapidly become productive and contribute to complex codebases with complex tooling. That’s three things. Productive. Contribute to complex code. Be familiar with ...",
-  "alternates": {
-    "canonical": "/writing/becoming-the-engineer-every-cto-fights-for"
-  }
-});
+export const metadata = buildPostMetadata(
+  'becoming-the-engineer-every-cto-fights-for',
+  "If you want to become the kind of engineer every company fights to keep, you need to master one skill above all others: the ability to rapidly become productive and contribute to complex codebases with complex tooling. That’s three things. Productive. Contribute to complex code. Be familiar with ..."
+);
 
-# Becoming the Engineer Every CTO Fights For
+# {metadata.title}
 
 If you want to become the kind of **engineer** every company fights to keep, you need to master one skill above all others: the ability to rapidly become productive and contribute to complex codebases with complex tooling.
 

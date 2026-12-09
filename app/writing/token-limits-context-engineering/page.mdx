@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "Token Limits Aren't Your Problem. Context Engineering Is.",
-  "description": "Everyone's obsessing over token limits. They're solving the wrong problem. Google just dropped a guide on multi-agent context management that exposes what most developers get catastrophically wrong: treating context like string concatenation when it's actually an architecture problem. Read it. Se...",
-  "alternates": {
-    "canonical": "/writing/token-limits-context-engineering"
-  }
-});
+export const metadata = buildPostMetadata(
+  'token-limits-context-engineering',
+  "Everyone's obsessing over token limits. They're solving the wrong problem. Google just dropped a guide on multi-agent context management that exposes what most developers get catastrophically wrong: treating context like string concatenation when it's actually an architecture problem. Read it. Se..."
+);
 
-# Token Limits Aren't Your Problem. Context Engineering Is.
+# {metadata.title}
 
 Everyone's obsessing over token limits.
 

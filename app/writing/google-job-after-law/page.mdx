@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "Beyond the Code: How I Landed a Google Engineering Job After 15 Years in Law (Video)",
-  "description": "If you're anything like I was a few years ago – a mid-career professional pouring everything into learning to code, dreaming of that exciting tech role – you might be hitting a wall. You've sacrificed nights and weekends, mastered new languages, built projects... and yet, the interviews aren't ha...",
-  "alternates": {
-    "canonical": "/writing/google-job-after-law"
-  }
-});
+export const metadata = buildPostMetadata(
+  'google-job-after-law',
+  "If you're anything like I was a few years ago – a mid-career professional pouring everything into learning to code, dreaming of that exciting tech role – you might be hitting a wall. You've sacrificed nights and weekends, mastered new languages, built projects... and yet, the interviews aren't ha..."
+);
 
-# Beyond the Code: How I Landed a Google Engineering Job After 15 Years in Law (Video)
+# {metadata.title}
 
 If you're anything like I was a few years ago – a mid-career professional pouring everything into learning to code, dreaming of that exciting tech role – you might be hitting a wall. You've sacrificed nights and weekends, mastered new languages, built projects... and yet, the interviews aren't happening. Or if they are, they're not leading to offers.
 

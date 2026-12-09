@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "RAG Isn't a Technology. It's a Design Pattern. And You're Probably Wasting Time Building It.",
-  "description": "After 4 years stuck learning \"fundamentals\" that got me nowhere as a lawyer, trying to become a developer, I learned something critical: the real skill isn't learning the hot new thing. It's learning the classical thing that underpins the hot new thing. Like me, you've probably done a bunch of co...",
-  "alternates": {
-    "canonical": "/writing/rag-design-pattern"
-  }
-});
+export const metadata = buildPostMetadata(
+  'rag-design-pattern',
+  "After 4 years stuck learning \"fundamentals\" that got me nowhere as a lawyer, trying to become a developer, I learned something critical: the real skill isn't learning the hot new thing. It's learning the classical thing that underpins the hot new thing. Like me, you've probably done a bunch of co..."
+);
 
-# RAG Isn't a Technology. It's a Design Pattern. And You're Probably Wasting Time Building It.
+# {metadata.title}
 
 After 4 years stuck learning "fundamentals" that got me nowhere as a lawyer, trying to become a developer, I learned something critical: **the real skill isn't learning the hot new thing. It's learning the classical thing that underpins the hot new thing.**
 

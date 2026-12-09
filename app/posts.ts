@@ -10,7 +10,7 @@ export type Post = {
   draft?: boolean; // true: page renders, but hidden from /writing and the sitemap
 };
 
-// Newest first. Add one entry here whenever you add a post under app/writing/<slug>.
+// Any order: listPublishedPosts sorts by date. Add one entry here whenever you add a post under app/writing/<slug>.
 export const posts: Post[] = [
   {
     slug: 'signed-download-links',
@@ -315,4 +315,9 @@ export function listPublishedPosts(): Post[] {
   return posts
     .filter((post) => !post.draft)
     .sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+
+/** The post at /writing/<slug>, or undefined if no post has that slug. */
+export function findPostBySlug(slug: string): Post | undefined {
+  return posts.find((post) => post.slug === slug);
 }

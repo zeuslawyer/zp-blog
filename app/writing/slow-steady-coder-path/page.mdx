@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "The Slow ‘n’ Steady Path to Becoming A Coder",
-  "description": "You start learning to code with excitement, but a couple of months later: You’ve jumped between 3 languages (was Python the right choice? Wait, now everyone’s talking about Go...Rust…) What do you do? Every option feels overwhelming because you just don’t know what’s right . And you don’t want to...",
-  "alternates": {
-    "canonical": "/writing/slow-steady-coder-path"
-  }
-});
+export const metadata = buildPostMetadata(
+  'slow-steady-coder-path',
+  "You start learning to code with excitement, but a couple of months later: You’ve jumped between 3 languages (was Python the right choice? Wait, now everyone’s talking about Go...Rust…) What do you do? Every option feels overwhelming because you just don’t know what’s right . And you don’t want to..."
+);
 
-# The Slow ‘n’ Steady Path to Becoming A Coder
+# {metadata.title}
 
 You start learning to code with excitement, but a couple of months later:
 

@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "How to Drastically Improve Your Coding Skills Without Writing More Code.",
-  "description": "If you want to accelerate your growth as a developer, you need to master one skill that nobody teaches: reading code. Why? Because the engineers who thrive—especially in growing and established tech companies —spend most of their day reading, reviewing, and investigating code. Not writing code....",
-  "alternates": {
-    "canonical": "/writing/how-to-drastically-improve-your-coding-skills-without-writing-more-code"
-  }
-});
+export const metadata = buildPostMetadata(
+  'how-to-drastically-improve-your-coding-skills-without-writing-more-code',
+  "If you want to accelerate your growth as a developer, you need to master one skill that nobody teaches: reading code. Why? Because the engineers who thrive—especially in growing and established tech companies —spend most of their day reading, reviewing, and investigating code. Not writing code...."
+);
 
-# How to Drastically Improve Your Coding Skills Without Writing More Code.
+# {metadata.title}
 
 If you want to accelerate your growth as a developer, you need to master one skill that nobody teaches: **reading code.**
 

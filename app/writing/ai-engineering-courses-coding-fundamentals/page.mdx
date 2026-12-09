@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "AI Engineering Courses: Old Wine, New Bottles (You May Already Have These Skills)",
-  "description": "Every few years, the tech world loses its mind over the \"next big thing.\" Ruby on Rails had developers convinced they needed to relearn web development from scratch. Then it was React. Blockchain. Big Data. DevOps. Machine Learning. Now? \"AI Engineering.\" And with each wave comes the same predict...",
-  "alternates": {
-    "canonical": "/writing/ai-engineering-courses-coding-fundamentals"
-  }
-});
+export const metadata = buildPostMetadata(
+  'ai-engineering-courses-coding-fundamentals',
+  "Every few years, the tech world loses its mind over the \"next big thing.\" Ruby on Rails had developers convinced they needed to relearn web development from scratch. Then it was React. Blockchain. Big Data. DevOps. Machine Learning. Now? \"AI Engineering.\" And with each wave comes the same predict..."
+);
 
-# AI Engineering Courses: Old Wine, New Bottles (You May Already Have These Skills)
+# {metadata.title}
 
 Every few years, the tech world loses its mind over the "next big thing."
 

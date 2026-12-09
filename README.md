@@ -32,23 +32,26 @@ pnpm start        # serve the production build (run pnpm build first)
 
 Posts are MDX files at `app/writing/<slug>/page.mdx`. The folder name is the URL — `app/writing/starting-new-roles/page.mdx` serves at `/writing/starting-new-roles`.
 
-Each post starts with a `metadata` export, then the content:
+First add one entry to the `posts` array in `app/posts.ts`: slug, title, date, tags (`technical`, `career` or `philosophical`). The title lives only there.
+
+Then the post starts with a `metadata` export, then the content:
 
 ```mdx
-export const metadata = {
-  title: 'My Post Title',
-  description: 'One-line summary for SEO and previews.',
-  alternates: { canonical: '/writing/my-post-slug' },
-};
+import { buildPostMetadata } from '../../site';
 
-# My Post Title
+export const metadata = buildPostMetadata(
+  'my-post-slug',
+  'One-line summary for search results and link previews.'
+);
+
+# {metadata.title}
 
 Your content in Markdown / MDX...
 ```
 
-Then add one entry to the `posts` array in `app/posts.ts` (slug, title, date, tags) — this is what powers the `/writing` listing page.
+`buildPostMetadata` (in `app/site.ts`) reads the title and date from `app/posts.ts` and adds the canonical URL and the share tags. A slug that is not in `app/posts.ts` fails the build.
 
-The sitemap (`app/sitemap.ts`) auto-discovers new post folders under `app/writing` — no manual step needed there.
+The sitemap, RSS feed (`/rss.xml`) and share image (`/og/<slug>`) all read `app/posts.ts`, so there is no other step.
 
 ### Images
 
@@ -73,7 +76,8 @@ app/
     <slug>/page.mdx        # individual posts
   layout.tsx              # site shell, fonts, footer links, site metadata
   globals.css             # Tailwind + base styles
-  sitemap.ts              # auto-discovers post folders under app/writing
+  sitemap.ts              # lists every published post from posts.ts
+  site.ts                 # domain (SITE_URL) and buildPostMetadata
 mdx-components.tsx        # how each Markdown element renders
 public/images/            # static images
 ```

@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "The Highlight Reel Killed Resilience: Why Your Rejections Are Actually Proof You're Getting Closer (Video)",
-  "description": "Everyone you see on LinkedIn landed their dream job. They got the offer. They posted the celebration. Their journey looks clean. Linear. Like they knew exactly what they were doing the whole time. You know what they didn't post? The rejections. The failed interviews. The months where nothing happ...",
-  "alternates": {
-    "canonical": "/writing/highlight-reel-killed-resilience"
-  }
-});
+export const metadata = buildPostMetadata(
+  'highlight-reel-killed-resilience',
+  "Everyone you see on LinkedIn landed their dream job. They got the offer. They posted the celebration. Their journey looks clean. Linear. Like they knew exactly what they were doing the whole time. You know what they didn't post? The rejections. The failed interviews. The months where nothing happ..."
+);
 
-# The Highlight Reel Killed Resilience: Why Your Rejections Are Actually Proof You're Getting Closer (Video)
+# {metadata.title}
 
 Everyone you see on LinkedIn landed their dream job.
 

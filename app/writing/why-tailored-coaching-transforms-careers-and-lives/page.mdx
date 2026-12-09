@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "Why Tailored Coaching Transforms Careers. And Lives.",
-  "description": "If only learning to code was as easy as social media makes it out to be. You see, it's not just about learning syntax. Or \"which language is best\". It's about: Finding a process that fits your life: No more struggling blindly and using hope as your best plan. Becoming a coder, not just learni...",
-  "alternates": {
-    "canonical": "/writing/why-tailored-coaching-transforms-careers-and-lives"
-  }
-});
+export const metadata = buildPostMetadata(
+  'why-tailored-coaching-transforms-careers-and-lives',
+  "If only learning to code was as easy as social media makes it out to be. You see, it's not just about learning syntax. Or \"which language is best\". It's about: Finding a process that fits your life: No more struggling blindly and using hope as your best plan. Becoming a coder, not just learni..."
+);
 
-# Why Tailored Coaching Transforms Careers. And Lives.
+# {metadata.title}
 
 If only learning to code was as easy as social media makes it out to be.
 

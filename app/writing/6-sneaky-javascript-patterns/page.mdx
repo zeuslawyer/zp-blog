@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  title: '6 Sneaky JavaScript Patterns to Cut Boilerplate',
-  description: 'Micro-optimizations and quality-of-life hacks to keep your scripts lean, readable, and bug-resistant.',
-  alternates: {
-    canonical: '/writing/6-sneaky-javascript-patterns',
-  },
-});
+export const metadata = buildPostMetadata(
+  '6-sneaky-javascript-patterns',
+  "Micro-optimizations and quality-of-life hacks to keep your scripts lean, readable, and bug-resistant."
+);
 
-# 6 Sneaky JavaScript Patterns to Cut Boilerplate
+# {metadata.title}
 
 Micro-optimizations and quality-of-life hacks to keep your scripts lean, readable, and bug-resistant.
 

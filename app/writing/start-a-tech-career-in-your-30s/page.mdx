@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "How to Actually Start a Tech Career in your 30s Without Burning Out or Giving Up",
-  "description": "How to Actually Start a Tech Career Mid-Life (Without Burning Out or Giving Up) I'm going to explain how to start your tech career in your 30s or 40s in a way that's actually sustainable. And achievable.",
-  "alternates": {
-    "canonical": "/writing/start-a-tech-career-in-your-30s"
-  }
-});
+export const metadata = buildPostMetadata(
+  'start-a-tech-career-in-your-30s',
+  "How to Actually Start a Tech Career Mid-Life (Without Burning Out or Giving Up) I'm going to explain how to start your tech career in your 30s or 40s in a way that's actually sustainable. And achievable."
+);
 
-# How to Actually Start a Tech Career in your 30s Without Burning Out or Giving Up
+# {metadata.title}
 
 #### How to Actually Start a Tech Career Mid-Life (Without Burning Out or Giving Up)
 

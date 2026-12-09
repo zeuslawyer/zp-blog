@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "Mastering Code Reviews (There's More!)",
-  "description": "The code review is a fundamental ritual in modern software development. It's the moment where a solitary act of coding becomes a collaborative act of engineering. For this process to be truly effective, both the developer submitting the code and the reviewer scrutinizing it must operate with shar...",
-  "alternates": {
-    "canonical": "/writing/the-engineers-guide-to-mastering-the-code-review"
-  }
-});
+export const metadata = buildPostMetadata(
+  'the-engineers-guide-to-mastering-the-code-review',
+  "The code review is a fundamental ritual in modern software development. It's the moment where a solitary act of coding becomes a collaborative act of engineering. For this process to be truly effective, both the developer submitting the code and the reviewer scrutinizing it must operate with shar..."
+);
 
-# Mastering Code Reviews (There's More!)
+# {metadata.title}
 
 The code review is a fundamental ritual in modern software development. It's the moment where a solitary act of coding becomes a collaborative act of engineering.
 

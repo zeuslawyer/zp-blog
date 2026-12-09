@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "The Real Reason You're Not a Professional Coder (It's Not What You Think)",
-  "description": "When learning to code, there are a dozen things each week that will derail you. I’m going to tell you how to be unstoppable at that. Meaning that you cannot be stopped. But…truth is, a million things will get in your way. They’ll stop you dead in your tracks. If you’re not prepared. I know what ...",
-  "alternates": {
-    "canonical": "/writing/the-real-reason-youre-not-a-professional-coder"
-  }
-});
+export const metadata = buildPostMetadata(
+  'the-real-reason-youre-not-a-professional-coder',
+  "When learning to code, there are a dozen things each week that will derail you. I’m going to tell you how to be unstoppable at that. Meaning that you cannot be stopped. But…truth is, a million things will get in your way. They’ll stop you dead in your tracks. If you’re not prepared. I know what ..."
+);
 
-# The Real Reason You're Not a Professional Coder (It's Not What You Think)
+# {metadata.title}
 
 When learning to code, there are a dozen things each week that will derail you.
 

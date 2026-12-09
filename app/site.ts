@@ -1,45 +1,45 @@
 import type { Metadata } from 'next';
-import { posts } from './posts';
+import { findPostBySlug } from './posts';
 
 // The one place that names the site's domain. Change it here when the blog moves to its own domain.
 export const SITE_URL = 'https://zp-blog.vercel.app';
 export const SITE_NAME = 'Zubin Pratap';
 export const X_HANDLE = '@zubinpratap';
 
-type PostMetadata = {
-  title: string;
-  description?: string;
-  alternates: { canonical: string };
-};
-
 /**
- * Add the tags that X, LinkedIn, Slack and Google read when someone shares a post:
- * title, description, publish date, author and a preview image.
- * meta: the post's own metadata from its page.mdx. Its canonical path (/writing/<slug>)
- * finds the post's date in app/posts.ts and its image at /og/<slug>.
- * Returns the same metadata plus `openGraph` and `twitter`.
+ * Build a post's page metadata from its entry in app/posts.ts, so the title lives in one place.
+ * slug: the post's folder name under app/writing.
+ * description: the summary shown by search results and link previews.
+ * Returns the title, description, canonical URL, and the tags that X, LinkedIn, Slack
+ * and Google read when someone shares the post. The page's h1 reads `metadata.title`.
+ * Throws if no post has this slug, so a typo fails the build instead of shipping a blank title.
  */
-export function addShareTagsToPostMetadata(meta: PostMetadata): Metadata {
-  const slug = meta.alternates.canonical.replace(/^\/writing\//, '');
-  const post = posts.find((p) => p.slug === slug);
+export function buildPostMetadata(slug: string, description?: string): Metadata & { title: string } {
+  const post = findPostBySlug(slug);
+  if (!post) throw new Error(`No post "${slug}" in app/posts.ts`);
+
+  const url = `/writing/${slug}`;
   const image = `/og/${slug}`;
+
   return {
-    ...meta,
+    title: post.title,
+    description,
+    alternates: { canonical: url },
     openGraph: {
       type: 'article',
       siteName: SITE_NAME,
-      title: meta.title,
-      description: meta.description,
-      url: meta.alternates.canonical,
-      publishedTime: post?.date,
+      title: post.title,
+      description,
+      url,
+      publishedTime: post.date,
       authors: [SITE_NAME],
       images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       creator: X_HANDLE,
-      title: meta.title,
-      description: meta.description,
+      title: post.title,
+      description,
       images: [image],
     },
   };

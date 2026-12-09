@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "The job search isn't about being good. It's about being good and noticed.",
-  "description": "You learned to code. You can build. You solve problems. You're competent. You’re hard-working. And you're still not getting hired. So you blame the market. You blame AI. You blame hiring managers for being \"gatekeepers.\" You don't blame yourself for doing the one thing that actually matters: tel...",
-  "alternates": {
-    "canonical": "/writing/good-vs-noticed"
-  }
-});
+export const metadata = buildPostMetadata(
+  'good-vs-noticed',
+  "You learned to code. You can build. You solve problems. You're competent. You’re hard-working. And you're still not getting hired. So you blame the market. You blame AI. You blame hiring managers for being \"gatekeepers.\" You don't blame yourself for doing the one thing that actually matters: tel..."
+);
 
-# The job search isn't about being good. It's about being good and noticed.
+# {metadata.title}
 
 You learned to code. You can build. You solve problems. You're competent. You’re hard-working.
 

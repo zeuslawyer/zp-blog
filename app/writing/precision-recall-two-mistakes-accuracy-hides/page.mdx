@@ -1,12 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  title: "Precision and recall: the two mistakes accuracy hides",
-  description: "A detector that never detects anything can score 90% accuracy. How precision and recall count the two kinds of mistake, with worked numbers, RAG retrieval and voice-agent turn detection.",
-  alternates: { canonical: "/writing/precision-recall-two-mistakes-accuracy-hides" },
-});
+export const metadata = buildPostMetadata(
+  'precision-recall-two-mistakes-accuracy-hides',
+  "A detector that never detects anything can score 90% accuracy. How precision and recall count the two kinds of mistake, with worked numbers, RAG retrieval and voice-agent turn detection."
+);
 
-# Precision and recall: the two mistakes accuracy hides
+# {metadata.title}
 
 Imagine a test with 100 questions. Each one shows a picture and asks: is this a dog? Yes or no. But 90 out of 100 pictures are *not* dogs. So you can guess "no" every time, without even looking at the pics, and still score 90 out of 100.
 

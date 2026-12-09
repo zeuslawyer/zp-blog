@@ -1,14 +1,11 @@
-import { addShareTagsToPostMetadata } from '../../site';
+import { buildPostMetadata } from '../../site';
 
-export const metadata = addShareTagsToPostMetadata({
-  "title": "Seven Stages of Career Change To Code (Video)",
-  "description": "If you want to become a coder, of course you need to learn to code. But pause for a moment and consider... Will it be enough? Will learning to code get your resume noticed? Will it bring you interviews? Will you know how to prepare for interviews? Will you know how compete with the CS Grads that ...",
-  "alternates": {
-    "canonical": "/writing/seven-stages-of-career-change-to-code"
-  }
-});
+export const metadata = buildPostMetadata(
+  'seven-stages-of-career-change-to-code',
+  "If you want to become a coder, of course you need to learn to code. But pause for a moment and consider... Will it be enough? Will learning to code get your resume noticed? Will it bring you interviews? Will you know how to prepare for interviews? Will you know how compete with the CS Grads that ..."
+);
 
-# Seven Stages of Career Change To Code (Video)
+# {metadata.title}
 
 If you want to become a coder, of *course* you need to learn to code.
 
