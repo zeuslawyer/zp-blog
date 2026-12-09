@@ -141,3 +141,12 @@ A JWT differs from a webhook signature in three ways:
 - **It uses two keys, not one.** An HMAC on a webhook message uses the same secret on the sending and the receiving side ([symmetric-key cryptography](https://en.wikipedia.org/wiki/Symmetric-key_algorithm)), so anyone who can validate the webhook's payload can also sign and send that same payload. Clerk signs its JWTs with its own private key and publishes a public key ([public-key cryptography](https://en.wikipedia.org/wiki/Public-key_cryptography)). Your backend can verify the JWT but cannot make one.
 
 [Signed download links](/writing/signed-download-links) use the same split. The backend keeps the bucket's secret key and signs a link with an HMAC. The browser gets only the signed link: one file, for a few minutes. The secret never leaves the backend.
+
+## Wrap up and key learnings
+
+- Use the sender's library (`svix` for Clerk, Stripe's libraries for Stripe) if there is one. Write the check by hand only to learn how it works.
+- Compute the HMAC over the raw body bytes, before you parse the JSON.
+- Reject a timestamp more than 5 minutes from your clock, with a 400. The sender treats any non-2xx response as a failed delivery and retries later, with a new timestamp and signature. So a real webhook that arrived late still gets through on a retry. But if your clock drifts, every retry fails too, so keep your clock synced.
+- Compare signatures with `hmac.compare_digest()`, not `==`.
+- Make your handler idempotent: handling the same event twice must have the same effect as handling it once. Senders retry, so duplicates will arrive. For Clerk, store the `svix-id` of each event you handle and skip repeats. A retry keeps the same ID, so the ID works as an idempotency key.
+- Keep the signing secret on the server. If a design needs the secret in a browser, change the design: give the browser a per-user token such as a JWT.
