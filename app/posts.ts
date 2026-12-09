@@ -113,7 +113,7 @@ export const posts: Post[] = [
     slug: "ai-engineering-courses-coding-fundamentals",
     title: "AI Engineering Courses: Old Wine, New Bottles (You May Already Have These Skills)",
     date: '2026-08-12',
-    tags: ['technical'],
+    tags: ['career'],
   },
   {
     slug: "the-five-critical-decisions-that-separate-successful-career-changes-from-expensive-failures",
