@@ -1,42 +1,21 @@
-import { promises as fs } from 'fs';
-import path from 'path';
-import { posts as allPosts } from './posts';
+import type { MetadataRoute } from 'next';
+import { listPublishedPosts } from './posts';
+import { SITE_URL } from './site';
 
-const SITE_URL = 'https://zp-blog.vercel.app';
+export default function sitemap(): MetadataRoute.Sitemap {
+  const posts = listPublishedPosts();
 
-async function getPostSlugs(dir: string) {
-  const entries = await fs.readdir(dir, {
-    recursive: true,
-    withFileTypes: true
-  });
-  return entries
-    .filter((entry) => entry.isFile() && entry.name === 'page.mdx')
-    .map((entry) => {
-      const relativePath = path.relative(
-        dir,
-        path.join(entry.parentPath, entry.name)
-      );
-      return path.dirname(relativePath);
-    })
-    .map((slug) => slug.replace(/\\/g, '/'));
-}
-
-export default async function sitemap() {
-  const writingDirectory = path.join(process.cwd(), 'app', 'writing');
-  const drafts = new Set(allPosts.filter((p) => p.draft).map((p) => p.slug));
-  const slugs = (await getPostSlugs(writingDirectory)).filter(
-    (slug) => !drafts.has(slug)
-  );
-
-  const posts = slugs.map((slug) => ({
-    url: `${SITE_URL}/writing/${slug}`,
-    lastModified: new Date().toISOString()
+  // Each post's date from app/posts.ts, so Google sees real publish dates, not the build time.
+  const postEntries = posts.map((post) => ({
+    url: `${SITE_URL}/writing/${post.slug}`,
+    lastModified: post.date,
   }));
 
+  // List pages change when the newest post appears.
   const routes = ['', '/writing', '/content', '/podcast'].map((route) => ({
     url: `${SITE_URL}${route}`,
-    lastModified: new Date().toISOString()
+    lastModified: posts[0]?.date,
   }));
 
-  return [...routes, ...posts];
+  return [...routes, ...postEntries];
 }

@@ -6,20 +6,25 @@ import { ThemeProvider } from 'next-themes';
 import { FaXTwitter, FaYoutube, FaLinkedinIn, FaGithub } from 'react-icons/fa6';
 import { SiteNav } from './site-nav';
 import { ThemeToggle } from './theme-toggle';
+import { SITE_NAME, SITE_URL, X_HANDLE } from './site';
 
 // Inter is a fallback after the Apple system fonts; see --font-sans in globals.css.
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://zp-blog.vercel.app'),
+  metadataBase: new URL(SITE_URL),
   alternates: {
-    canonical: '/'
+    canonical: '/',
+    types: { 'application/rss+xml': '/rss.xml' }
   },
   title: {
-    default: 'Zubin Pratap',
-    template: '%s | Zubin Pratap'
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`
   },
-  description: 'Ex-lawyer, ex-Google engineer. I write about code, AI engineering, and changing careers into tech.'
+  description: 'Ex-lawyer, ex-Google engineer. I write about code, AI engineering, and changing careers into tech.',
+  // Defaults for pages that are not posts. Posts set their own (see addShareTagsToPostMetadata).
+  openGraph: { type: 'website', siteName: SITE_NAME, locale: 'en_US' },
+  twitter: { card: 'summary', creator: X_HANDLE }
 };
 
 export default function RootLayout({

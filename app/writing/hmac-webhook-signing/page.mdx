@@ -1,8 +1,10 @@
-export const metadata = {
+import { addShareTagsToPostMetadata } from '../../site';
+
+export const metadata = addShareTagsToPostMetadata({
   title: "How Webhook Payloads are Verified: Webhooks and HMAC explained",
   description: "How Clerk (through Svix) and Stripe prove that a webhook payload came from them, and why browsers cannot do this.",
   alternates: { canonical: "/writing/hmac-webhook-signing" },
-};
+});
 
 # How Webhook Payloads are Verified: Webhooks and HMAC explained
 

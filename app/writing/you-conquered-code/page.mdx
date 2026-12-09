@@ -1,10 +1,12 @@
-export const metadata = {
+import { addShareTagsToPostMetadata } from '../../site';
+
+export const metadata = addShareTagsToPostMetadata({
   "title": "\"Learned To Code\". Zero Interviews. Here's Why.",
   "description": "You did it. You wrestled with syntax, debugged cryptic errors, and emerged victorious. You built projects, earned a certificate, and finally feel like a \"real\" developer. Then reality hits. The endless scroll through job boards. The tailored resumes that vanish into digital black holes. The autom...",
   "alternates": {
     "canonical": "/writing/you-conquered-code"
   }
-};
+});
 
 # "Learned To Code". Zero Interviews. Here's Why.
 

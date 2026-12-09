@@ -1,8 +1,10 @@
-export const metadata = {
+import { addShareTagsToPostMetadata } from '../../site';
+
+export const metadata = addShareTagsToPostMetadata({
   title: "Signed links: How to let users download private files straight from storage",
   description: "How a backend lets a signed-in user download their own private file straight from storage, with a link that expires",
   alternates: { canonical: "/writing/signed-download-links" },
-};
+});
 
 # Signed links: How to let users download private files straight from storage
 

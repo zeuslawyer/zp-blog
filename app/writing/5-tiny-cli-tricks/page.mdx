@@ -1,11 +1,13 @@
-export const metadata = {
+import { addShareTagsToPostMetadata } from '../../site';
+
+export const metadata = addShareTagsToPostMetadata({
   title: 'Five Terminal Commands to Search, Format, Share and Time Your Work',
   description:
     'Five short terminal commands: find an old command, find the commit that added a line, pretty-print JSON, share localhost, and time a command. Each one is explained part by part, with a way to check it worked.',
   alternates: {
     canonical: '/writing/5-tiny-cli-tricks',
   },
-};
+});
 
 # Five Terminal Commands to Search, Format, Share and Time Your Work
 

@@ -1,10 +1,12 @@
-export const metadata = {
+import { addShareTagsToPostMetadata } from '../../site';
+
+export const metadata = addShareTagsToPostMetadata({
   "title": "Mastering the Art of Code Review",
   "description": "Code reviews are a cornerstone of modern software development, but they are often misunderstood. Even though it may appear otherwise, the goal is not to find fault with your code. The goal is to collaborate on creating better, more maintainable code. Here's what I’ve learned works really well w...",
   "alternates": {
     "canonical": "/writing/the-developers-newsletter-mastering-the-art-of-code-review"
   }
-};
+});
 
 # Mastering the Art of Code Review
 

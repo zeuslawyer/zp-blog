@@ -1,8 +1,10 @@
-export const metadata = {
+import { addShareTagsToPostMetadata } from '../../site';
+
+export const metadata = addShareTagsToPostMetadata({
   title: "Precision and recall: the two mistakes accuracy hides",
   description: "A detector that never detects anything can score 90% accuracy. How precision and recall count the two kinds of mistake, with worked numbers, RAG retrieval and voice-agent turn detection.",
   alternates: { canonical: "/writing/precision-recall-two-mistakes-accuracy-hides" },
-};
+});
 
 # Precision and recall: the two mistakes accuracy hides
 

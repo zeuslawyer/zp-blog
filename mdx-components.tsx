@@ -1,7 +1,7 @@
 import React, { ComponentPropsWithoutRef } from 'react';
 import Link from 'next/link';
 import { highlight } from 'sugar-high';
-import { PostDate } from './app/post-date';
+import { PostArticleJsonLd, PostDate } from './app/post-date';
 import { Carousel } from './app/carousel';
 
 // mdxRs puts "\n" text between table rows and cells. React forbids text
@@ -43,6 +43,7 @@ const components = {
     <>
       <h1 className="text-2xl font-semibold tracking-tight pt-12 mb-0" {...props} />
       <PostDate />
+      <PostArticleJsonLd />
     </>
   ),
   h2: (props: HeadingProps) => (

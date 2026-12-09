@@ -1,10 +1,12 @@
-export const metadata = {
+import { addShareTagsToPostMetadata } from '../../site';
+
+export const metadata = addShareTagsToPostMetadata({
   "title": "Senior Secrets on Code Design",
   "description": "Many beginner developers waste precious time reinventing the wheel. Because writing code is so much fun - I get it. But then where does DRY (Don't Repeat Yourself) coding and package management fit in? Well I'm going to break down how this works in the real world, and how you can master DRY and...",
   "alternates": {
     "canonical": "/writing/senior-secrets-on-code-design"
   }
-};
+});
 
 # Senior Secrets on Code Design
 

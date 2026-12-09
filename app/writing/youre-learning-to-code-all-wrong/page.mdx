@@ -1,10 +1,12 @@
-export const metadata = {
+import { addShareTagsToPostMetadata } from '../../site';
+
+export const metadata = addShareTagsToPostMetadata({
   "title": "You're Learning to Code All Wrong: Why Hard Work Doesn't Guarantee Success",
   "description": "Have you ever wondered why so many hard-working, focused, and committed people still fail to get their dream job as a professional software engineer? The worst explanation is luck. Because that means you might as well just give up and wait to get lucky. The best answer? They knew what to do. Bec...",
   "alternates": {
     "canonical": "/writing/youre-learning-to-code-all-wrong"
   }
-};
+});
 
 # You're Learning to Code All Wrong: Why Hard Work Doesn't Guarantee Success
 

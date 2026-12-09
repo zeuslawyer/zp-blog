@@ -1,10 +1,12 @@
-export const metadata = {
+import { addShareTagsToPostMetadata } from '../../site';
+
+export const metadata = addShareTagsToPostMetadata({
   "title": "The 'Engineering' in AI Engineering",
   "description": "(Warning: if you read this essay to the end, don’t be surprised or discouraged to learn that your AI engineering courses from 2025 are already obsolete. This essay is an effort to focus you on the meta-engineering skills that matter regardless of what AI hype technology comes up). I've been havin...",
   "alternates": {
     "canonical": "/writing/ai-harness-engineering-vs-prompting"
   }
-};
+});
 
 # The 'Engineering' in AI Engineering
 

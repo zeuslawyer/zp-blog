@@ -1,9 +1,12 @@
-export const metadata = {
+import { addShareTagsToPostMetadata } from '../../site';
+
+export const metadata = addShareTagsToPostMetadata({
   title: '6 CSS Patterns to Cut Boilerplate',
+  description: 'Micro-optimizations and quality-of-life hacks to keep your styles tight, maintainable, and future-proof.',
   alternates: {
     canonical: '/writing/6-css-patterns',
   },
-};
+});
 
 # 6 CSS Patterns to Cut Boilerplate
 
