@@ -140,4 +140,4 @@ A JWT differs from a webhook signature in three ways:
 - **It is short-lived.** It expires after 60 seconds - it stops working very soon.
 - **It uses two keys, not one.** An HMAC on a webhook message uses the same secret on the sending and the receiving side ([symmetric-key cryptography](https://en.wikipedia.org/wiki/Symmetric-key_algorithm)), so anyone who can validate the webhook's payload can also sign and send that same payload. Clerk signs its JWTs with its own private key and publishes a public key ([public-key cryptography](https://en.wikipedia.org/wiki/Public-key_cryptography)). Your backend can verify the JWT but cannot make one.
 
-Signed download links use the same split. The backend keeps the bucket's secret key and signs a link with an HMAC. The browser gets only the signed link: one file, for a few minutes. The secret never leaves the backend.
+[Signed download links](/writing/signed-download-links) use the same split. The backend keeps the bucket's secret key and signs a link with an HMAC. The browser gets only the signed link: one file, for a few minutes. The secret never leaves the backend.

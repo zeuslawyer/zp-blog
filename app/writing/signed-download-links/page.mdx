@@ -1,0 +1,164 @@
+export const metadata = {
+  title: "Signed links: How to let users download private files straight from storage",
+  description: "How a backend lets a signed-in user download their own private file straight from storage, with a link that expires",
+  alternates: { canonical: "/writing/signed-download-links" },
+};
+
+# Signed links: How to let users download private files straight from storage
+
+*How a backend lets a signed-in user download their own private file straight from storage, with a link that expires.*
+
+In the lyric-on-video web app I made for a family member, the outcome is a downloadable video file that has the lyrics applied to a still image so that an audio file can be easily uploaded to YouTube as a video. The frontend is React/Vite on Vercel. The backend is FastAPI on Railway. The video and other artifact files are stored in a Railway storage bucket (which speaks the S3 API), and a signed link is needed to download the video via the browser.
+
+## The problem
+
+The Download button is a plain link: an `<a href="...">` HTML element, styled to look like a button. When the user clicks it, the browser sends a GET request to my server endpoint with the id of the artifact.
+
+That worked during dev, when the backend let anyone in. 😀
+
+But then I added sign-in with Clerk. Now the backend needs a signed session token (a short-lived JWT) in the Authorization header of every request. A plain link, when clicked, does not add an HTTP header. So the click on the Download button gets 401 Unauthorized because there is no Authorization header.
+
+The storage side has the same issue. Railway S3 buckets are private. [Railway's docs](https://docs.railway.com/storage-buckets) say public buckets are not supported. The bucket accepts only requests that prove they hold the bucket's credentials.
+
+The browser must never hold those credentials because everything in the browser can be inspected and copied. So the backend needs to hand the browser something smaller: permission to GET one file, for a short time. A signed link does that.
+
+## What a signed link is
+
+A signed (or "presigned") link is the file's normal address plus query parameters. The parameters carry the expiry time and a signature. Here is one, with a line break after each parameter:
+
+```text
+https://my-bucket.t3.storageapi.dev/videos/abc.mp4
+  ?X-Amz-Algorithm=AWS4-HMAC-SHA256
+  &X-Amz-Credential=tid_EXAMPLE%2F20261208%2Fauto%2Fs3%2Faws4_request
+  &X-Amz-Date=20261208T175212Z
+  &X-Amz-Expires=900
+  &X-Amz-SignedHeaders=host
+  &X-Amz-Signature=b9caecf01abad869...
+```
+
+- **The address** (`https://my-bucket.../videos/abc.mp4`): the Railway S3 bucket and the file. The bucket name is the first part of the host name.
+- **`X-Amz-Algorithm`**: how the signature was made. Here it is AWS Signature Version 4 with HMAC-SHA256.
+- **`X-Amz-Credential`**: the access key that made the signature, plus the date and region. This is the key's public ID. The secret key is never in the signed link.
+- **`X-Amz-Date`**: when the signed link was signed.
+- **`X-Amz-Expires`**: how many seconds the signed link works after `X-Amz-Date`. Here it is 900 seconds (15 minutes).
+- **`X-Amz-SignedHeaders`**: the request headers that are part of the signature. Here it is only the `host` header, which the browser adds to every request by itself. It names the server the request goes to (i.e. the host), here the bucket at `my-bucket.t3.storageapi.dev`. Signing it means the link works only for that bucket. A plain link cannot add any other header (the same problem as adding an `Authorization` header to an HTML anchor link), so nothing else is signed.
+- **`X-Amz-Signature`**: the signature. It is a code made from all of the above plus the secret key.
+
+The parameter names start with `X-Amz` because the format comes from Amazon S3. Railway's buckets run on [Tigris](https://www.tigrisdata.com/), which speaks the same S3 API.
+
+## How the backend makes signed links
+
+The backend uses an S3 library. In Python that is boto3:
+
+```python
+import boto3
+
+s3 = boto3.client(
+    "s3",
+    endpoint_url=ENDPOINT,      # bucket's credential configs
+    region_name=REGION,
+    aws_access_key_id=ACCESS_KEY_ID,
+    aws_secret_access_key=SECRET_ACCESS_KEY,
+)
+
+url = s3.generate_presigned_url(
+    "get_object",
+    # Bucket and Key become the link's host name and path.
+    Params={"Bucket": BUCKET, "Key": "videos/abc.mp4"},
+    ExpiresIn=900,
+)
+```
+
+`generate_presigned_url()` makes no network call. It builds a description of the request (the method, the file path, the parameters), then computes an [HMAC](/writing/hmac-webhook-signing) of it with the secret key. HMAC is a hash of a message mixed with a secret key. Only someone with the key can make the same result. All of this is arithmetic on the backend's own machine.
+
+You can check this. Block all network access in a Python process, then call `generate_presigned_url()`. It still returns a complete signed link.
+
+This has two results:
+
+- **Making a link costs almost nothing.** You can make one for every response.
+- **Making a link proves nothing about the file.** The library does not check that the file exists. A link to a missing file is valid, and the storage answers it with an error.
+
+## How the storage checks it
+
+The storage service has its own copy of the same secret key. When a GET request for the signed link arrives, the storage service:
+
+1. Reads the key ID from `X-Amz-Credential` and finds the matching secret key.
+2. Builds the same description of the request from what arrived: the method, the path and the parameters.
+3. Computes the HMAC with the secret key.
+4. Compares the computed HMAC with `X-Amz-Signature`. If they differ, it refuses the request.
+5. Adds `X-Amz-Expires` to `X-Amz-Date` and compares it with the current time. If the signed link is too old, it refuses the request.
+
+If someone changes one letter of the signed link, for example `abc.mp4` to `abd.mp4`, step 4 fails. A signed link opens one file, with one method, until its expiry.
+
+A signed link is also a "bearer credential": whoever holds the signed link can use it until it expires. If a user pastes it in a chat, the people in that chat can download the file too, until it expires. A short expiry keeps that window small.
+
+There are limits on the expiry. On Amazon S3, a link signed this way works for at most 7 days.
+
+## Why the file goes straight from storage to the user
+
+![Three boxes: the browser (frontend and Download button), the backend (FastAPI) and the Railway bucket. 1: the browser sends GET job status with Authorization: Bearer and the JWT to the backend. 2: the backend replies status done, with download_url set to a signed link; a red dotted box around download_url reads: add signed download link for frontend to call directly. 3: the browser sends GET to the signed link at the bucket, with no JWT and no cookie. 4: the bucket sends the video file to the browser; this is the only thick arrow: the file is downloaded by the browser and saved to the local filesystem. A crossed-out dashed arrow from the bucket through the backend reads: not this, proxy through the backend.](/images/signed-download-links/signed-link-flow.svg)
+
+It's more efficient to let the browser download the file directly (the trade-off is that anyone holding the link can use it until it expires). The other option is a proxy: the backend reads the file from the bucket and streams it to the user. That puts every byte of every video through the backend twice, once in and once out. The backend's memory and network carry the load, and a long download keeps a backend worker busy.
+
+With a signed link, the backend's job ends after it makes the signed link. The browser fetches the file from the bucket, and the bucket does the heavy work.
+
+On Railway this also changes the billing. Railway's docs say bucket egress (data sent out) is free, and service egress is not.
+
+A file sent through the backend counts as service egress. A file sent from the bucket through a signed link does not.
+
+## The one-click design
+
+The first design I sketched did the work like this:
+
+1. The user clicks the Download button.
+2. The frontend puts its JWT in the header to authenticate the user, and requests the backend for a signed link.
+3. The frontend then sends the browser to that link.
+
+That works, and it is still one click for the user. But we need an extra request to the backend to get the signed link before we can download from the storage bucket. Which means the Download button needs JavaScript (a click handler) to fetch the signed link.
+
+So I moved the link-making out of the click. The frontend already polls the backend for the job's status while the video renders, to get progress updates. That GET request already carries the JWT that authenticates the user. And the backend already checks that the job belongs to this user. So when the job is done, the job-is-done status response now also includes the signed link:
+
+```json
+{
+  "id": "abc",
+  "status": "done",
+  "download_url": "https://my-bucket.t3.storageapi.dev/videos/abc.mp4?X-Amz-..."
+}
+```
+
+The Download button can immediately consume the `download_url` and can remain a plain ol' HTML anchor link element:
+
+```jsx
+<a href={job.download_url}>Download</a>
+```
+
+The user clicks once. The browser sends a GET request to the bucket. The bucket checks the signature and sends the file. The backend is not involved after it responds to the polling and confirms that the job is done.
+
+Two details to handle:
+
+- **The expiry duration must account for the wait.** The signed link starts to expire when the backend makes it, not when the user clicks. If a user leaves the page open longer than the expiry, the Download button gets an error from the bucket. A fresh status request gives a fresh link. Choose an expiry that covers how long a user usually waits before clicking.
+
+- **The HTML `download` attribute does not work here.** The browser ignores `<a download>` for links to another origin (i.e. domain), and the bucket is another origin.
+
+  The bucket can send the file with a header, `Content-Disposition: attachment; filename="abc.mp4"`, that tells the browser to save it as `abc.mp4`. Without that header, the browser may play the video in the tab instead of downloading it. The bucket adds the header when the link asks for it. To ask, add `ResponseContentDisposition` to the `Params` from earlier:
+
+  ```python
+  url = s3.generate_presigned_url(
+      "get_object",
+      Params={
+          "Bucket": BUCKET,
+          "Key": "videos/abc.mp4",
+          # Becomes one more query parameter in the link:
+          #   &response-content-disposition=attachment%3B%20filename%3D%22abc.mp4%22
+          # The bucket copies it into the Content-Disposition response header.
+          "ResponseContentDisposition": 'attachment; filename="abc.mp4"',
+      },
+      ExpiresIn=900,
+  )
+  ```
+
+  The new parameter is part of the description of the request that gets signed, like every other parameter. So nobody can change or remove it without breaking the link.
+
+## Wrapping up
+
+So the backend never hands out its secret, only a short-lived link to one file. The same idea, a secret that stays on the server and an HMAC that proves who made a message, is also how [webhooks prove who sent them](/writing/hmac-webhook-signing).

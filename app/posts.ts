@@ -9,6 +9,12 @@ export type Post = {
 // Newest first. Add one entry here whenever you add a post under app/writing/<slug>.
 export const posts: Post[] = [
   {
+    slug: 'signed-download-links',
+    title: 'Signed links: How to let users download private files straight from storage',
+    date: '2026-11-30',
+    tags: ['tech'],
+  },
+  {
     slug: 'hmac-webhook-signing',
     title: 'How Webhook Payloads are Verified: Webhooks and HMAC explained',
     date: '2026-11-28',
