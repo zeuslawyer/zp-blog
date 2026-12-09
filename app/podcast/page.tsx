@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import type { IconType } from 'react-icons';
+import { FaYoutube, FaSpotify, FaApple } from 'react-icons/fa6';
 import { listLinkClass } from '../content-list';
 
 export const metadata: Metadata = {
@@ -11,16 +13,23 @@ export const metadata: Metadata = {
 };
 
 type LinkItem = { name: string; url: string };
+type IconLinkItem = LinkItem & { Icon: IconType };
 
-const podcastLinks: LinkItem[] = [
-  { name: 'YouTube', url: 'https://www.youtube.com/@zubinpratap/podcasts' },
+const podcastLinks: IconLinkItem[] = [
+  {
+    name: 'YouTube',
+    url: 'https://www.youtube.com/@zubinpratap/podcasts',
+    Icon: FaYoutube
+  },
   {
     name: 'Spotify',
-    url: 'https://open.spotify.com/show/1WMi6AmVFjpmCpF95XjaBJ'
+    url: 'https://open.spotify.com/show/1WMi6AmVFjpmCpF95XjaBJ',
+    Icon: FaSpotify
   },
   {
     name: 'Apple Podcasts',
-    url: 'https://podcasts.apple.com/us/podcast/easier-said-than-done-career-change-how-to-do-it/id1735263970'
+    url: 'https://podcasts.apple.com/us/podcast/easier-said-than-done-career-change-how-to-do-it/id1735263970',
+    Icon: FaApple
   }
 ];
 
@@ -121,15 +130,18 @@ export default function PodcastPage() {
           <h2 className="text-xl font-semibold tracking-tight">
             My Podcast - Easier Said Than Done
           </h2>
-          <ul className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            {podcastLinks.map((link, index) => (
-              <li key={link.url} className="flex items-center gap-x-3">
-                {index > 0 && (
-                  <span aria-hidden="true" className="text-muted">
-                    |
-                  </span>
-                )}
-                <ExternalLink link={link} />
+          <ul className="flex flex-wrap gap-3">
+            {podcastLinks.map(({ name, url, Icon }) => (
+              <li key={url}>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-hairline px-4 py-1.5 text-sm text-fg hover:text-link hover:border-link transition-colors"
+                >
+                  <Icon aria-hidden="true" />
+                  {name}
+                </a>
               </li>
             ))}
           </ul>
