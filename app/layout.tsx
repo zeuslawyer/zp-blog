@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { ThemeProvider } from 'next-themes';
+import { FaXTwitter, FaYoutube, FaLinkedinIn, FaGithub } from 'react-icons/fa6';
 import { SiteNav } from './site-nav';
 import { ThemeToggle } from './theme-toggle';
 
@@ -57,25 +58,26 @@ function Header() {
 
 function Footer() {
   const links = [
-    { name: '@zubinpratap', url: 'https://x.com/zubinpratap' },
-    { name: 'youtube', url: 'https://www.youtube.com/@zubinpratap' },
-    { name: 'linkedin', url: 'https://www.linkedin.com/in/zubinpratap' },
-    { name: 'github', url: 'https://github.com/zeuslawyer' }
+    { name: 'X', url: 'https://x.com/zubinpratap', Icon: FaXTwitter },
+    { name: 'YouTube', url: 'https://www.youtube.com/@zubinpratap', Icon: FaYoutube },
+    { name: 'LinkedIn', url: 'https://www.linkedin.com/in/zubinpratap', Icon: FaLinkedinIn },
+    { name: 'GitHub', url: 'https://github.com/zeuslawyer', Icon: FaGithub }
   ];
 
   return (
     <footer className="max-w-[60ch] mx-auto w-full mt-16 pt-8 border-t border-hairline text-center space-y-2">
       <SiteNav />
-      <div className="flex justify-center space-x-4 tracking-tight">
-        {links.map((link) => (
+      <div className="flex justify-center space-x-5">
+        {links.map(({ name, url, Icon }) => (
           <a
-            key={link.name}
-            href={link.url}
+            key={name}
+            href={url}
             target="_blank"
             rel="noopener noreferrer"
+            aria-label={name}
             className="text-muted hover:text-link transition-colors duration-200"
           >
-            {link.name}
+            <Icon size={20} aria-hidden="true" />
           </a>
         ))}
       </div>
