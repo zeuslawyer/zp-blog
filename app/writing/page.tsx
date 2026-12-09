@@ -1,7 +1,7 @@
-import Link from 'next/link';
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { listPublishedPosts } from '../posts';
-import { listLinkClass } from '../content-list';
+import { PostList, PostListView } from './post-list';
 
 export const metadata: Metadata = {
   title: 'Writing',
@@ -12,26 +12,15 @@ export const metadata: Metadata = {
 };
 
 export default function WritingPage() {
-  const sorted = listPublishedPosts();
+  const posts = listPublishedPosts();
 
+  // The prebuilt HTML shows page 1 of all posts; the browser then applies ?tag= and ?page=.
   return (
     <section>
       <h1 className="text-2xl font-semibold tracking-tight pt-12 mb-10">Writing</h1>
-      <div className="space-y-6">
-        {sorted.map((post) => (
-          <div key={post.slug}>
-            <Link
-              href={`/writing/${post.slug}`}
-              className={`font-medium ${listLinkClass}`}
-            >
-              {post.title}
-            </Link>
-            <div className="text-sm text-muted">
-              {post.date}{post.tags.length > 0 && ` · ${post.tags.join(', ')}`}
-            </div>
-          </div>
-        ))}
-      </div>
+      <Suspense fallback={<PostListView posts={posts} tag={null} page={1} />}>
+        <PostList posts={posts} />
+      </Suspense>
     </section>
   );
 }
