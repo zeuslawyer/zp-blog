@@ -81,6 +81,5 @@ public/images/            # static images
 ## Notes
 
 - MDX uses the Rust compiler (`mdxRs`, GitHub-flavored Markdown). **remark/rehype plugins are not available** — see `next.config.ts`.
-- Postgres-backed redirects are optional and off unless `POSTGRES_URL` is set.
 - `AGENTS.local.md` / `CLAUDE.local.md` hold local AI-agent notes and are gitignored.
 - `NOTES.md` (gitignored) holds local notes and TODOs. Put TODOs there.
