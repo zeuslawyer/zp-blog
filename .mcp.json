@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "letterly": {
+      "type": "http",
+      "url": "https://mcp.letterly.app/mcp"
+    }
+  }
+}
+  

@@ -1,0 +1,173 @@
+import { buildPostMetadata } from '../../site';
+
+export const metadata = buildPostMetadata(
+  'how-clerk-sign-in-works',
+  "A first-timer's map of Clerk sign-in: which token lives where, who checks it, and why one of them dies after 60 seconds."
+);
+
+# {metadata.title}
+
+*A first-timer's map of Clerk sign-in: which token lives where, who checks it, and why one of them dies after 60 seconds.*
+
+I added Clerk sign-in to my Song Movie Maker, a web app that makes lyric-only videos. The frontend is Vite + React on Vercel. The backend is FastAPI on Railway. It’s been several years since I’ve had to do auth work and back then I was very new to engineering so I had a wobbly understanding at best.
+
+## The parts
+
+There are four surfaces involved with every request made from a signed-in user. This post refers to those four surfaces as follows:
+
+* **Frontend**: our React app in the browser. It uses Clerk's **frontend SDK** (`@clerk/react`).
+* **Backend**: our FastAPI app. It uses Clerk's **backend SDK** (`clerk-backend-api`, for Python).
+* **Clerk servers**: Clerk's own servers. Clerk calls them *its* "Frontend API". Our Backend gets Clerk's public keys from a different Clerk server, which Clerk calls its "Backend API". That is Clerk's name for its own server, not our Backend.
+* **Browser**: it stores cookies and enforces the rules on them.
+
+## Two tokens
+
+Clerk uses two tokens - strings of characters that encode information. They do different jobs.
+
+The **client token** is a long-lived cookie named `__client`. After the user authenticates (signs-in) on the app Frontend, the Clerk servers send it back, and the user’s browser stores it. Only the Clerk servers accept this token in requests.
+
+The **session token** is a [JSON Web Token](https://www.jwt.io/introduction#what-is-json-web-token) (JWT): a token for the user’s session that lasts 60 seconds and is refreshed periodically when the user is using the Frontend. The Frontend sends it to the Backend in each request’s header:
+
+```text
+Authorization: Bearer <JWT>
+```
+
+A JWT is a short string in three parts structured as: `header.payload.signature`. Anyone can read the payload. Nobody can change it without breaking the signature, which is cryptographically generated.
+
+**Bearer** is the name of the method for sending a token in web browser request headers. It means "whoever holds this gets in". That is why a bearer token must be short lived (and frequently regenerated/refreshed).
+
+Is the client token a JWT too? Yes. Clerk's docs describe the `__client` cookie as "a Clerk-signed JWT" that holds a client ID and a `rotating_token` value ([How Clerk works](https://clerk.com/docs/guides/how-clerk-works/overview)).
+
+So both tokens are JWTs. What differs is who reads each one and how long it lives.
+
+Two things you may see in your browser's developer tools:
+
+* A `__session` cookie on your app's domain. It holds the same session token. A backend on the same origin gets it for free. Our backend is on a different domain, so we send the session token in the request header instead.
+* No `__client` cookie at all in development. Clerk development instances keep this state in a `__clerk_db_jwt` value in the URL. The `__client` cookie is used in production only.
+
+## The flow
+
+![Four boxes. The browser (frontend and frontend SDK), the Clerk servers with a small Clerk dashboard box above them, and the backend (FastAPI and backend SDK). 1: the browser signs in at the Clerk servers, with an email link or Google. 2: the Clerk servers send back the client token as a cookie, and the browser stores it. 3: the browser sends the client token to the Clerk servers and asks for a new session token. 4: the Clerk servers send back the session token, a JWT that lasts 60 seconds. 5: the browser calls the backend with Authorization: Bearer and the JWT. 6: a dashed arrow from the Clerk servers to the backend: the backend fetches Clerk's public keys and caches them. Under the backend: it checks the signature itself, with no call to Clerk per request.](/images/how-clerk-sign-in-works/clerk-sign-in-flow.svg)
+
+* **The user signs in** on Clerk's sign-in form that is embedded in the app Frontend. Clerk’s frontend SDK sends this sign in info to the Clerk servers, not to our backend. This network trip is to prove who the user is (authenticate).
+* **The Clerk servers send back the client token** as a cookie. The browser stores it. The purpose is to remember that this browser is signed in, for days.
+* The app Frontend, via Clerk’s frontend SDK, **asks the Clerk servers for a session token.** The browser automatically attaches the *client* token to this request. This is explained more in the section below on [the four cookie rules](#the-four-cookie-rules).
+* **The Clerk servers return a session token.** Clerk signs it with their secret **private key**. The session token’s payload holds user authentication information.
+* **The app Frontend calls the app Backend** with the JWT in the `Authorization` header. This tells the backend which user sent the request.
+* **The Clerk backend SDK validates the JWT** with Clerk's **public key**. If the check fails, the backend returns `401 Unauthorized`.
+
+## Why there are two tokens
+
+Sometimes a signed-in user must lose access fast. They sign out on a shared computer. Their laptop is stolen. The owner bans the account. The backend has two ways to learn about that.
+
+**Option A: ask every time.** On each request, the app Backend asks the Clerk servers "is this user still signed in?". But every request has to wait on an extra network call to Clerk, and the backend stops working when Clerk is slow.
+
+**Option B: check the JWT locally.** The app Backend validates the JWT signature using Clerk's public key. This is fast and local - no network call to Clerk. But the app’s Backend cannot know that a browser sign-out happened *after* the JWT was issued by the Clerk Server. A valid signature stays valid until the expiry time in the JWT.
+
+So Clerk's design takes option B and limits the timing risk:
+
+* The *session* token lasts only 60 seconds. A sign-out or a ban reaches the backend within about 65 seconds (60, plus the 5 seconds the backend SDK allows for clock differences). This gives a valid but stolen JWT a window of about 65 seconds to be used.
+* The *client* token lasts for days, but only the Clerk servers accept it, and they check it every time. So the Clerk servers can end it at once on signout.
+
+The result is fast checks on the app’s Backend and fast sign-out, with no extra network call for each in-session request to the Backend.
+
+## The four cookie rules
+
+The browser enforces four rules on the client token (aka cookie). Together they explain why the client token never reaches our app Backend.
+
+* **Domain.** The browser sends a cookie only to the domain that set it. In production the Clerk servers set this cookie on a subdomain such as `clerk.example.com`. So the browser only sends it to Clerk’s domain – never to our app Backend.
+* **HttpOnly.** JavaScript cannot read the cookie. That means our Frontend code cannot modify it and any script an attacker injects does not tamper with it.
+* **Secure.** The browser sends the cookie over HTTPS only.
+* **SameSite.** Clerk sets it to `Lax`. When another site makes requests in the background (a `fetch`, an image, a form post), the browser leaves this cookie out. The cookie still goes along when a user clicks a link to the Clerk servers' domain.
+
+## How the app Backend checks the JWT
+
+A session token's payload, decoded, looks like this:
+
+```text
+{
+  "sub": "user_2abc...",
+  "exp": 1796745660,
+  "azp": "https://example.com",
+  "access_tier": "gold" # app-specific metadata
+}
+```
+
+* `sub`: the Clerk user ID.
+* `exp`: the expiry time, 60 seconds after the token was made.
+* `azp`: the "authorized party", the site the token was made for.
+* `access_tier`: our app’s own field. The next section shows where it comes from.
+
+The Clerk servers make the signature from the header and payload with their private key. Our app Backend calls the Clerk backend SDK's `authenticate_request()`:
+
+```python
+from clerk_backend_api import Clerk
+from clerk_backend_api.security.types import AuthenticateRequestOptions
+
+clerk = Clerk(bearer_auth=CLERK_SECRET_KEY)
+
+state = clerk.authenticate_request(
+    request,
+    AuthenticateRequestOptions(authorized_parties=["https://example.com"]),
+)
+if not state.is_signed_in:
+    raise HTTPException(401)
+user_id = state.payload["sub"]
+```
+
+The Clerk backend SDK checks three things:
+
+* The signature, with Clerk's public key.
+* The expiry time, `exp`. The SDK allows 5 seconds of clock difference by default.
+* The site, `azp`. The SDK checks this only if you pass `authorized_parties` which is recommended. Clerk's docs warn that without it your backend can be open to cross-site request forgery (CSRF).
+
+If one letter of the payload changes, the signatures differ and the signature check fails.
+
+The Clerk backend SDK handles fetching of the public keys from Clerk and keeps it in a cache. It fetches again only when the cache is empty or expired, or when a token uses a key it hasn't seen, so most requests need no call to Clerk.
+
+## How the access tier gets into the JWT
+
+Song Movie Maker gives each user an access tier, such as `gold`. The app's Backend needs the tier on every request. A lookup in Clerk on every request would bring back the network call that option B avoids. So I added the tier to the JWT as a custom claim (a field you add to the payload). Once the custom claim is set up, the Clerk servers copy the user's `publicMetadata.access_tier` into every JWT they make.
+
+Keep custom claims small. Clerk recommends less than 1.2 KB, because the session token also lives in the `__session` cookie, and most browsers cap a cookie at 4 KB.
+
+## How the Frontend gets a fresh Session JWT
+
+Does the user sign in again every 60 seconds? No.
+
+* Before each request, our Frontend code calls the frontend SDK's `getToken()`. This runs in the browser.
+* If the current session JWT is still fresh, `getToken()` returns it at once. If not, the frontend SDK sends the *client* token to the Clerk servers and gets a new session JWT back.
+* The frontend SDK also renews the JWT by itself, about every 50 seconds. That leaves 10 seconds for the network.
+* The user signs in again only when the session ends: at sign-out, or after the session's maximum lifetime. That is 7 days by default on new Clerk instances.
+
+```ts
+const { getToken } = useAuth();
+
+const token = await getToken();
+const res = await fetch(`${API_URL}/api/jobs`, {
+  headers: { Authorization: `Bearer ${token}` },
+});
+```
+
+Does the client token prove identity, or only "signed in"? Both.
+
+* The Clerk servers look up the client token and know which user it belongs to.
+* Only the Clerk servers can use it.
+* The returned session JWT carries that identity (the user ID in `sub`, signed by Clerk) in a form the backend can read and check.
+
+## Retry on an expired JWT
+
+The frontend SDK keeps the JWT fresh, so an expired JWT rarely reaches the app’s Backend. But it can happen on a slow request, or when a computer's clock is wrong.
+
+The frontend SDK does not retry calls to our own Backend. If your app wants a retry, you need to write one: get a fresh JWT, then try once more.
+
+## How this maps to OAuth
+
+If you're used to OAuth, the mapping is easy:
+
+- The client token is like an OAuth refresh token. It lasts a long time, and you only use it to get new short-lived tokens.
+- The session token is like an OAuth access token. It lasts a short time, and you send it with every request to the backend.
+
+The mapping stops there. Clerk's session design is not OAuth. Clerk built it from common parts: a JWT, public keys the backend uses to check it, and the `Bearer` header.
+
+OAuth does show up in one place. "Sign in with Google" uses OAuth 2.0, but only between Clerk's servers and Google.
