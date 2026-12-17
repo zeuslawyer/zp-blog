@@ -13,6 +13,12 @@ export type Post = {
 // Any order: listPublishedPosts sorts by date. Add one entry here whenever you add a post under app/writing/<slug>.
 export const posts: Post[] = [
   {
+    slug: 'how-clerk-sign-in-works',
+    title: 'How Clerk sign-in works: Notes To Self',
+    date: '2026-12-17',
+    tags: ['technical'],
+  },
+  {
     slug: 'signed-download-links',
     title: 'Signed links: How to let users download private files straight from storage',
     date: '2026-11-30',
@@ -27,7 +33,7 @@ export const posts: Post[] = [
   {
     slug: 'precision-recall-two-mistakes-accuracy-hides',
     title: 'Precision and recall: the two mistakes accuracy hides',
-    date: '2026-08-26',
+    date: '2026-11-26',
     tags: ['technical'],
   },
   {
@@ -82,7 +88,7 @@ export const posts: Post[] = [
   {
     slug: 'token-limits-context-engineering',
     title: "Token Limits Aren't Your Problem. Context Engineering Is.",
-    date: '2026-10-14',
+    date: '2026-04-14',
     tags: ['technical'],
   },
   {
