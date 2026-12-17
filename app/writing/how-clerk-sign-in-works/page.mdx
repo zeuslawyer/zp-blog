@@ -75,6 +75,12 @@ The result is fast checks on the app’s Backend and fast sign-out, with no extr
 
 The browser enforces four rules on the client token (aka cookie). Together they explain why the client token never reaches our app Backend.
 
+You can see them in your browser's developer tools, in the response headers from the Clerk servers. The header looks roughly like this:
+
+```text
+Set-Cookie: __client=<token>; Path=/; Max-Age=<seconds>; HttpOnly; Secure; SameSite=Lax
+```
+
 * **Domain.** The browser sends a cookie only to the domain that set it. In production the Clerk servers set this cookie on a subdomain such as `clerk.example.com`. So the browser only sends it to Clerk’s domain – never to our app Backend.
 * **HttpOnly.** JavaScript cannot read the cookie. That means our Frontend code cannot modify it and any script an attacker injects does not tamper with it.
 * **Secure.** The browser sends the cookie over HTTPS only.
