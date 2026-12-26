@@ -10,7 +10,7 @@ Personal blog. Built on the [`next-mdx-blog`](https://github.com/leerob/next-mdx
 
 ## Run locally
 
-Requires **Node.js 18.17+** and **pnpm**.
+Requires **Node.js 22+** and **pnpm**.
 
 ```bash
 pnpm install      # first time only
@@ -28,6 +28,7 @@ pnpm build        # production build
 pnpm start        # serve the production build (run pnpm build first)
 pnpm format       # format code files with Biome (posts and other Markdown are excluded)
 pnpm lint         # Biome lint + format check
+pnpm eval         # compare models on the chat prompt (costs a little, see below)
 ```
 
 ## Writing a post
@@ -67,6 +68,25 @@ Put image files in `public/images/` and reference them with a root-relative path
 />
 ```
 
+## Zubin AI chat bubble
+
+A chat bubble on every page answers questions about Zubin and his posts. It uses the Vercel AI SDK and Vercel AI Gateway.
+
+To run it locally, create `.env.local` in the repo root with an [AI Gateway key](https://vercel.com/docs/ai-gateway/authentication-and-byok/api-keys):
+
+```
+AI_GATEWAY_API_KEY=your_key_here
+```
+
+On Vercel no key is needed: the project proves its identity to the Gateway with an OIDC token.
+
+- **Change what it knows:** edit `app/api/chat/profile.md`. It gets the post list from `app/posts.ts`.
+- **Change how it behaves:** edit `app/api/chat/system-prompt.md`, then run `pnpm eval`.
+- **Change the model:** edit `DEFAULT_MODEL` in `app/api/chat/assistant.ts`.
+- **Rate limit:** a Vercel Firewall rule on `/api/chat`, set in the Vercel dashboard.
+
+`pnpm eval` runs [Promptfoo](https://www.promptfoo.dev) with the questions in `evals/tests.ts` and prints one column per model.
+
 ## Project layout
 
 ```
@@ -80,6 +100,10 @@ app/
   globals.css             # Tailwind + base styles
   sitemap.ts              # lists every published post from posts.ts
   site.ts                 # domain (SITE_URL) and buildPostMetadata
+  api/chat/               # chat endpoint, prompt and profile
+  zubin-ai-bubble.tsx     # this blog's settings for the chat bubble
+components/chat-bubble/   # reusable chat bubble; imports nothing from app/ or Next.js
+evals/                    # Promptfoo config and questions
 mdx-components.tsx        # how each Markdown element renders
 public/images/            # static images
 ```
