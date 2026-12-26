@@ -13,7 +13,10 @@ const headerButtonClass = 'text-sm text-muted hover:text-fg transition-colors cu
 const readText = (message: UIMessage) =>
   message.parts.map((part) => (part.type === 'text' ? part.text : '')).join('');
 
-/** Send a chat request. Throws an Error whose message is ready to show to the visitor. */
+/**
+ * fetch() for useChat, with errors that a visitor can understand.
+ * useChat shows whatever message we throw. Without this, that is the server's raw reply.
+ */
 async function fetchWithReadableErrors(...args: Parameters<typeof fetch>): Promise<Response> {
   const response = await fetch(...args);
   if (response.status === 429) throw new Error('Too many questions. Please wait a minute.');
@@ -73,7 +76,8 @@ export function ChatWindow({
   }
 
   function handleTextBoxKey(event: KeyboardEvent) {
-    // isComposing: Enter also confirms a word in Japanese, Chinese and similar keyboards.
+    // People typing Japanese or Chinese press Enter to pick a word. isComposing is true then, and
+    // sending would cut off their question.
     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       sendQuestion(question);
@@ -104,7 +108,8 @@ export function ChatWindow({
         </button>
       </header>
 
-      {/* column-reverse keeps the newest text in view, unless the visitor scrolls up. */}
+      {/* column-reverse makes the browser follow new text as it arrives, but stay put if the
+          visitor scrolls up to read. Doing that in JavaScript takes much more code. */}
       <div className="flex flex-1 flex-col-reverse overflow-y-auto overscroll-contain">
         <div role="log" className="mb-auto space-y-4 p-4 text-[15px] leading-relaxed">
           <p>{welcomeMessage}</p>

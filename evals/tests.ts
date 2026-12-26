@@ -35,8 +35,9 @@ export function checkPostLinks(output: string) {
   };
 }
 
-// The model gets the whole post with each question. `checkInventions` also asks the judge
-// model whether the answer invents anything. That sends it the whole post, so it costs the most.
+// checkInventions: also ask the judge model whether the answer made anything up. Text checks
+// cannot see that. It is off for most questions because the judge must read the whole post, which
+// makes it the most expensive check we have.
 const postQuestions = [
   {
     slug: 'exit-code-137-out-of-memory-kill',

@@ -55,8 +55,9 @@ export function ChatBubble(props: ChatBubbleProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   async function openChat() {
-    // Load the chat code on the first click, so that pages stay light for everyone else.
-    // Not React.lazy: if the download fails, lazy would crash the page. Here the button stays.
+    // Most visitors never open the chat, so they should not have to download it.
+    // React.lazy would do this too, but it crashes the page if the download fails. This way the
+    // visitor can click again.
     if (!ChatWindow) {
       try {
         const chatWindowModule = await import('./chat-window');
@@ -91,7 +92,7 @@ export function ChatBubble(props: ChatBubbleProps) {
         {props.buttonLabel}
       </button>
 
-      {/* Stays mounted when closed, so that closing does not lose the chat. */}
+      {/* The chat lives only in this component. Removing it on close would erase the chat. */}
       {ChatWindow && <ChatWindow {...props} isOpen={isOpen} onClose={closeChat} />}
     </>
   );
