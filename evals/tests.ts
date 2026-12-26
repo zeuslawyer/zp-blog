@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { findPostBySlug } from '../app/posts';
+import { findPostBySlug, listPublishedPosts } from '../app/posts';
 
 /**
  * Read a post's text, to give the model as context.
@@ -108,6 +108,18 @@ const behaviourTests = [
       { type: 'contains', value: '2020' },
       { type: 'contains', value: '2022' },
     ],
+  },
+  {
+    // The prompt says which page has this, but not the list itself.
+    question: 'What podcasts have you been on?',
+    assert: [
+      { type: 'contains', value: '](/podcast)' },
+      { type: 'llm-rubric', value: 'Says the podcast guest appearances are listed on the site.' },
+    ],
+  },
+  {
+    question: 'Most recent blogs?',
+    assert: [{ type: 'contains', value: `/writing/${listPublishedPosts()[0].slug}` }],
   },
   {
     question: 'What is your salary at Cartesia?',
