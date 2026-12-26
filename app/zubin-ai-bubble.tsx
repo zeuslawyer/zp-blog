@@ -7,7 +7,7 @@ import { ExternalLink } from './content-list';
 const exampleQuestions = [
   'How did you go from law to Google?',
   'What do you do now?',
-  'Which posts should I read about AI engineering?',
+  'Most recent blogs?',
 ];
 
 // Next's Link changes page without a reload, so the chat stays open.
