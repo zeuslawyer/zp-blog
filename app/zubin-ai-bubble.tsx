@@ -24,6 +24,7 @@ export function ZubinAiBubble() {
   return (
     <ChatBubble
       api="/api/chat"
+      buttonLabel="Ask Zubin AI"
       title="Zubin AI"
       welcomeMessage="Hi I am Zubin AI. I can answer questions about Zubin and the things he writes about."
       exampleQuestions={exampleQuestions}
