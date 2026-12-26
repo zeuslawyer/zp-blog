@@ -80,19 +80,13 @@ export function ChatBubble(props: ChatBubbleProps) {
         type="button"
         onClick={openChat}
         aria-expanded={isOpen}
-        className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-fg px-4 py-3 text-sm font-medium text-bg shadow-lg hover:opacity-85 transition-opacity cursor-pointer"
+        className="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 rounded-full bg-fg px-5 py-3.5 text-base sm:bottom-10 sm:right-10 font-medium text-bg shadow-lg hover:opacity-85 transition-opacity cursor-pointer"
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="size-5"
-        >
-          <path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8A8.5 8.5 0 0 1 12.5 3a8.38 8.38 0 0 1 8.5 8.5z" />
+        {/* Sparkles: the usual sign for an AI assistant. */}
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-6">
+          <path d="M10 4l1.9 5.1L17 11l-5.1 1.9L10 18l-1.9-5.1L3 11l5.1-1.9z" />
+          <path d="M18.5 2l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" />
+          <path d="M18 15l.8 2.2 2.2.8-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z" />
         </svg>
         {props.buttonLabel}
       </button>

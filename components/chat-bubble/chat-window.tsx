@@ -90,7 +90,7 @@ export function ChatWindow({
       hidden={!isOpen}
       aria-label={title}
       onKeyDown={(event) => event.key === 'Escape' && onClose()}
-      className="fixed inset-x-2 bottom-2 z-50 flex h-[min(36rem,85dvh)] flex-col rounded-2xl border border-hairline bg-bg text-fg shadow-xl sm:left-auto sm:right-4 sm:bottom-4 sm:w-96 [&[hidden]]:hidden"
+      className="fixed inset-x-2 bottom-2 z-50 flex h-[min(36rem,85dvh)] flex-col rounded-2xl border border-hairline bg-bg text-fg shadow-xl sm:left-auto sm:right-10 sm:bottom-10 sm:w-96 [&[hidden]]:hidden"
     >
       <header className="flex items-center gap-4 border-b border-hairline px-4 py-3">
         <h2 className="flex-1 font-semibold tracking-tight">{title}</h2>
