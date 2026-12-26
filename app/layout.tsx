@@ -6,6 +6,7 @@ import { ThemeProvider } from 'next-themes';
 import { FaXTwitter, FaYoutube, FaLinkedinIn, FaGithub } from 'react-icons/fa6';
 import { SiteNav } from './site-nav';
 import { ThemeToggle } from './theme-toggle';
+import { ZubinAiBubble } from './zubin-ai-bubble';
 import { ExternalLink } from './content-list';
 import { SITE_NAME, SITE_URL, X_HANDLE } from './site';
 
@@ -49,6 +50,7 @@ export default function RootLayout({
             <Footer />
             <Analytics />
           </div>
+          <ZubinAiBubble />
         </ThemeProvider>
       </body>
     </html>
