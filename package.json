@@ -5,7 +5,8 @@
     "build": "next build --turbopack",
     "start": "next start",
     "format": "biome format --write .",
-    "lint": "biome check ."
+    "lint": "biome check .",
+    "eval": "pnpm dlx promptfoo@0.128.0 eval -c evals/promptfooconfig.yaml --env-file .env.local"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.216",

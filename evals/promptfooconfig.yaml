@@ -1,0 +1,24 @@
+# Compares models on the chat bubble's own prompt. Run with: pnpm eval
+description: Zubin AI
+
+prompts:
+  - file://prompt.ts
+
+providers:
+  - id: vercel:anthropic/claude-sonnet-5.6
+    config: &answerLimits
+      maxTokens: 800 # Same as MAX_OUTPUT_TOKENS in app/api/chat/assistant.ts.
+  - id: vercel:anthropic/claude-haiku-5.5
+    config: *answerLimits
+  - id: vercel:deepseek/deepseek-v4.1-flash
+    config: *answerLimits
+
+defaultTest:
+  options:
+    # The judge for llm-rubric. Not one of the models under test.
+    provider: vercel:anthropic/claude-opus-5.6
+  assert:
+    - type: javascript
+      value: file://tests.ts:checkPostLinks
+
+tests: file://tests.ts:buildTests
