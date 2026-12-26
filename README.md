@@ -28,7 +28,7 @@ pnpm build        # production build
 pnpm start        # serve the production build (run pnpm build first)
 pnpm format       # format code files with Biome (posts and other Markdown are excluded)
 pnpm lint         # Biome lint + format check
-pnpm eval         # compare models on the chat prompt (about $0.70 a run)
+pnpm eval         # compare models on the chat prompt (about $0.30 a run)
 ```
 
 ## Writing a post

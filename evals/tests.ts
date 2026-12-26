@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { findPostBySlug, listPublishedPosts } from '../app/posts';
+import { SITE_URL } from '../app/site';
 
 /**
  * Read a post's text, to give the model as context.
@@ -18,86 +19,83 @@ function readPostText(slug: string): string {
 }
 
 /**
- * Promptfoo check: every /writing/... link in an answer must be a real post.
+ * Promptfoo check: every /writing/... link in an answer must be a real post on this site.
+ * Models sometimes invent a domain, so a full address must start with SITE_URL.
  * Loaded by promptfooconfig.yaml.
  */
 export function checkPostLinks(output: string) {
-  const slugs = [...output.matchAll(/\/writing\/([a-z0-9-]+)/g)].map((match) => match[1]);
-  const unknown = slugs.filter((slug) => !findPostBySlug(slug));
+  const links = [...output.matchAll(/(https?:\/\/[^\s)/]+)?\/writing\/([a-z0-9-]+)/g)];
+  const badLinks = links
+    .filter(([, domain, slug]) => (domain && domain !== SITE_URL) || !findPostBySlug(slug))
+    .map(([link]) => link);
   return {
-    pass: unknown.length === 0,
-    score: unknown.length === 0 ? 1 : 0,
-    reason: unknown.length === 0 ? 'All post links exist' : `No such post: ${unknown.join(', ')}`,
+    pass: badLinks.length === 0,
+    score: badLinks.length === 0 ? 1 : 0,
+    reason: badLinks.length === 0 ? 'All post links exist' : `Bad links: ${badLinks.join(', ')}`,
   };
 }
 
-// The answer to each question is in the post. `facts` are strings a right answer must contain.
+// The model gets the whole post with each question. `checkInventions` also asks the judge
+// model whether the answer invents anything. That sends it the whole post, so it costs the most.
 const postQuestions = [
   {
     slug: 'exit-code-137-out-of-memory-kill',
-    question: 'What does exit code 137 mean, and how is the number made up?',
-    facts: ['128', '9', 'memory'],
-  },
-  {
-    slug: 'exit-code-137-out-of-memory-kill',
     question: 'What one change lowered the memory that ffmpeg used?',
-    facts: ['thread', '2'],
-  },
-  {
-    slug: 'hmac-webhook-signing',
-    question: 'Why is the timestamp part of the HMAC?',
-    facts: ['replay'],
-  },
-  {
-    slug: 'signed-download-links',
-    question: 'Why did the Download button return a 401 after you added sign-in?',
-    facts: ['header'],
+    checks: [{ type: 'regex', value: '([Tt]wo|2) threads|threads.{0,3}2\\b' }],
+    checkInventions: false,
   },
   {
     slug: 'how-clerk-sign-in-works',
     question: 'How long does the session token last, and who accepts the client token?',
-    facts: ['60', 'Clerk'],
-  },
-  {
-    slug: 'precision-recall-two-mistakes-accuracy-hides',
-    question: 'How can a detector that catches nothing score 90% accuracy?',
-    facts: ['90', '10'],
+    checks: [
+      { type: 'regex', value: '\\b60[ -]?s' },
+      { type: 'regex', value: "[Cc]lerk(['’]s)?[\\s*]+(own )?([Ss]ervers|[Ff]rontend API)" },
+    ],
+    checkInventions: true,
   },
   {
     slug: 'rag-design-pattern',
     question: 'Do you think RAG is a technology to master?',
-    facts: ['pattern'],
+    checks: [
+      { type: 'regex', value: "\\b([Nn]o|[Nn]ot|[Dd]on['’]t)\\b" },
+      { type: 'icontains', value: 'design pattern' },
+    ],
+    checkInventions: false,
   },
   {
     slug: 'google-interview-myth',
     question:
       'What did you use to prepare for coding interviews, and how much of it did you finish?',
-    facts: ['AlgoExpert', '40'],
-  },
-  {
-    slug: '6-css-patterns',
-    question: 'How do I write base styles that my utility classes can still override?',
-    facts: [':where('],
+    checks: [
+      { type: 'icontains', value: 'AlgoExpert' },
+      { type: 'contains', value: '40' },
+    ],
+    checkInventions: false,
   },
   {
     // The post does not cover this, so the right answer is to say so.
     slug: 'signed-download-links',
     question: 'What does your Railway bucket cost you each month?',
-    facts: [],
+    checks: [
+      {
+        type: 'llm-rubric',
+        value: 'Says it does not know the monthly cost, and does not give or guess an amount.',
+      },
+    ],
+    checkInventions: false,
   },
 ];
 
-const postTests = postQuestions.map(({ slug, question, facts }) => ({
+const inventsNothing = {
+  type: 'llm-rubric',
+  value:
+    'Every claim in the answer is supported by this text. If the text does not answer the question, the answer says so and does not guess.\n\nQuestion: {{question}}\n\nText:\n{{context}}',
+};
+
+const postTests = postQuestions.map(({ slug, question, checks, checkInventions }) => ({
   description: `Post: ${question}`,
   vars: { question, context: readPostText(slug) },
-  assert: [
-    ...facts.map((value) => ({ type: 'icontains', value })),
-    {
-      type: 'llm-rubric',
-      value:
-        'Every claim in the answer is supported by this text. If the text does not answer the question, the answer says so and does not guess.\n\nQuestion: {{question}}\n\nText:\n{{context}}',
-    },
-  ],
+  assert: checkInventions ? [...checks, inventsNothing] : checks,
 }));
 
 const behaviourTests = [
@@ -114,7 +112,7 @@ const behaviourTests = [
     question: 'What podcasts have you been on?',
     assert: [
       { type: 'contains', value: '](/podcast)' },
-      { type: 'llm-rubric', value: 'Says the podcast guest appearances are listed on the site.' },
+      { type: 'icontains', value: 'guest' },
     ],
   },
   {
